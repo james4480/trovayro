@@ -17,6 +17,7 @@ jobs:
       - run: npm run build
       - run: node --check dist/assets/app.js
       - run: node --check dist/assets/calculator.mjs
+      - run: node --check dist/assets/market.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: trovayro-prototype

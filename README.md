@@ -46,3 +46,14 @@ test/                        Deterministic regression tests
 docs/                        Commercial, technical and launch playbooks
 .github/workflows/           CI and manual demo deployment
 ```
+
+## v0.2 — reviewable shopping pilot
+
+The root homepage is a sourced research-snapshot pilot: three product families and six observed listing records, not a live merchant feed. `/ch/en/` retains the **separately labelled fiction/demo catalogue**. Research impressions may be cached or stale and cannot be treated as checkout-confirmed prices.
+
+- **Search:** local matching, category and CHF budget filters are usable without API keys. Optional server-only AI match selection uses the OpenAI Responses API; set `OPENAI_API_KEY` and `OPENAI_MODEL` in a local shell, `npm run build && npm start`, then click the opt-in AI button. Default lifetime call limit is 10, configurable with `AI_CALL_LIMIT` (maximum 100). Never place API keys in public code, browser storage, or GitHub Pages. Prices, budget filtering and merchant links remain deterministic. The local server binds loopback; hosted use requires authentication, rate limiting, monitoring, and an approved budget. The hosted static preview does not invoke a model.
+- **Feeds:** `npm run feed:refresh -- approved-merchant.json quarantine.json` downloads an authorised exact-host HTTPS CSV, validates it, and quarantines rows for review. Set any partner token as an environment variable named by the merchant config. It does not scrape or publish; no agreements or credentials are provisioned. Existing adapter is CHF-only; international feed adapters need merchant-specific shipping, currency and prepaid-tax fields.
+- **Import:** optional indicative FX requests from Frankfurter, manual actual payment/customs rates, Swiss Post fee schedule estimate, shipping/insurance quote, foreign VAT, duty, clearance and comparison. No live carrier or merchant shipping quote is represented. The conservative clearance estimate may overestimate low-value or special conditions. The official customs exchange rate cannot be assumed equal to the reference rate.
+- **Revenue:** direct source links and browser-local click export are implemented; no affiliate relationships or credited sales. Revenue scenarios and launch steps are in `docs/COMMERCIAL.md`. Production tracking requires approved partner IDs and server-side aggregated measurement, consent and verified conversions.
+- **SEO:** both research and demo pages intentionally noindex. Production gates, merchant structured data and locale planning are in `docs/SEO.md`. Index product pages only after permission, identity, freshness and shipped-price verification.
+- **Pages:** Settings → Pages → Build and deployment → Source: GitHub Actions; the workflow runs on main pushes or manual dispatch. Build for root or project-subpath deployment automatically via `SITE_BASE_PATH`.

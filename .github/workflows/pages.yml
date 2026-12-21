@@ -1,6 +1,8 @@
-name: Deploy demo to GitHub Pages (manual)
+name: Deploy prototype to GitHub Pages
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: read
   pages: write
@@ -17,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
-      - name: Build noindex demo for project URL
+      - name: Build noindex prototype for project URL
         run: npm run build
         env:
           SITE_BASE_PATH: /${{ github.event.repository.name }}/

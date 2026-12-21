@@ -1,0 +1,18 @@
+{
+  "retrieved":"2026-12-21",
+  "method":"Limited public retailer pages and indexed results consulted on this date; cached observations, not live feeds or checkout confirmations.",
+  "products":[
+    {"id":"sony-xm5","name":"Sony WH-1000XM5","variant":"Black · hard case variant","category":"Audio","keywords":["headphones","anc","noise cancelling","sony","kopfhörer","headset","wireless"],"offers":[
+      {"merchant":"MediaMarkt","seller":"MediaMarkt (listing; verify seller)","currency":"CHF","price":199,"shipping":0,"status":"Listed free delivery; unconfirmed at checkout","url":"https://www.mediamarkt.ch/de/product/_sony-wh-1000xm5-2129517.html"},
+      {"merchant":"Digitec","seller":"Digitec marketplace listing; verify seller","currency":"CHF","price":199,"shipping":0,"status":"Listed free delivery; unconfirmed at checkout","url":"https://www.digitec.ch/de/s1/product/sony-wh-1000xm5-anc-30-h-kabelgebunden-kabellos-kopfhoerer-20761668?shid=2044034"}
+    ]},
+    {"id":"midea-portasplit","name":"Midea PortaSplit","variant":"12,000 BTU · confirm Swiss plug and package","category":"Home & living","keywords":["midea","air conditioner","climate","cooling","klimaanlage","split","portable"],"offers":[
+      {"merchant":"Venova","seller":"Venova","currency":"CHF","price":1198,"shipping":null,"status":"Shipping not verified; no delivered total","url":"https://www.venova.ch/de/raumklima/heizluefter/198878/midea-portasplit-split-klimaanlage-12.000-btu-kuehlen-a-heizen-a"},
+      {"merchant":"Galaxus","seller":"Venova CH via Galaxus","currency":"CHF","price":1413.90,"shipping":0,"status":"Listed free delivery; same underlying seller; verify variant","url":"https://www.galaxus.ch/de/s2/product/midea-portasplit-42-m-12000-btuh-klimaanlage-40851329"}
+    ]},
+    {"id":"airpods-pro-3","name":"Apple AirPods Pro 3","variant":"In-ear · verify generation and seller","category":"Audio","keywords":["earbuds","airpods","apple","anc","headphones","kopfhörer","wireless"],"offers":[
+      {"merchant":"Digitec","seller":"Digitec marketplace listing; verify seller","currency":"CHF","price":179,"shipping":0,"status":"Listed free delivery; unconfirmed at checkout","url":"https://www.digitec.ch/de/s1/product/apple-airpods-pro-3-anc-8-h-kabellos-kopfhoerer-61940134?tagIds=1383"},
+      {"merchant":"MediaMarkt","seller":"MediaMarkt campaign","currency":"CHF","price":179,"shipping":null,"status":"Delivery unavailable in campaign observation","available":false,"url":"https://www.mediamarkt.ch/de/specials/apple-days"}
+    ]}
+  ]
+}

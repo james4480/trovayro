@@ -26,7 +26,7 @@ export function calculateLandedCost(input){
  if(mode==='prepaid'){
    if(!checkoutConfirmed)warnings.push('Do not assume prepaid taxes: merchant must confirm all Swiss VAT, duty and clearance are included.');
    if(foreignVAT>0)warnings.push('Verify this is not additional foreign VAT charged alongside Swiss tax.');
-   return {complete:checkoutConfirmed&&shippingConfirmed,rankable:checkoutConfirmed&&shippingConfirmed,mode,sellerTotal,foreignVATPaid:round(foreignVAT*paymentFX),clearance:0,duty:0,vat:null,taxBase:null,fxFee,total:round(sellerTotal+fxFee),warnings};
+   return {complete:checkoutConfirmed&&shippingConfirmed,rankable:checkoutConfirmed&&shippingConfirmed,mode,sellerTotal,foreignVATPaid:round(foreignVAT*paymentFX),clearance:0,duty:0,vat:null,taxBase:null,domestic:round(domestic),fxFee,total:round(sellerTotal+domestic+fxFee),warnings};
  }
  if(clearance===null||duty===null){warnings.push('Duty or carrier clearance is unknown; obtain a quote or enter an explicit estimate.');return {complete:false,rankable:false,mode,sellerTotal,foreignVATPaid:round(foreignVAT*paymentFX),total:null,warnings};}
  if(!feesConfirmed)warnings.push('Carrier fees or duty are estimates, so this offer must not be ranked as a confirmed delivered price.');

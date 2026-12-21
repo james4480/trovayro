@@ -1,15 +1,18 @@
 {
   "name": "trovayro",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "International shopping intelligence, Swiss-first comparison prototype",
-  "engines": {"node": ">=20"},
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",
     "start": "node scripts/serve.mjs",
     "model": "node scripts/revenue.mjs",
-    "feed:validate": "node scripts/feed.mjs"
+    "feed:validate": "node scripts/feed.mjs",
+    "feed:refresh": "node scripts/refresh-feeds.mjs"
   }
 }

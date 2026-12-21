@@ -76,3 +76,8 @@ await write('robots.txt','# Prototype: pages carry noindex,follow. Do not block 
 await write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n');
 await write('route-manifest.json',JSON.stringify({base,origin,mode:'demo',routes},null,2));await write('.nojekyll','');
 console.log('Built '+routes.length+' static locale pages + root alias; demo pages intentionally noindex.');
+
+// Public review landing: observed sources are separate from fictional demo pages.
+for(const f of ['market.css','market.mjs','market-core.mjs'])await write('assets/'+f,await fs.readFile(path.join(ROOT,'src',f)));
+await write('assets/catalog.research.json',await fs.readFile(path.join(ROOT,'data/catalog.research.json')));
+await write('index.html',(await fs.readFile(path.join(ROOT,'src/market.html'),'utf8')).replaceAll('{{BASE}}',base));
