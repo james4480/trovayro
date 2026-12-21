@@ -72,3 +72,6 @@ conditional-discount estimates and count-weighted review summaries are
 included. GitHub Pages is a static research fallback until the paid search
 backend is connected; the live API operates locally with server-side
 credentials. No secrets or paid API usage are enabled in the public repo.
+
+## v0.4.2 — Hosted credential-free backend
+The public website is connected to the [Cloudflare Worker health endpoint](https://trovayro-api.jamesgilbert4480.workers.dev/api/health). Coupon, review aggregation, and landed-cost calculation endpoints are hosted. Live discovery and arbitrary retailer lookup deliberately remain disabled. See [hosted API contracts and deployment instructions](docs/HOSTED_API.md). No paid search provider or API credentials have been activated.

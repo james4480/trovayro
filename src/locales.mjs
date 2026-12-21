@@ -46,6 +46,7 @@ const entries={
  'Visit shop':['Zum Shop','Voir le marchand','Vai al negozio'],
  'Unknown':['Unbekannt','Inconnu','Sconosciuto'],
  'Search the web (sends query to search providers)':['Im Web suchen (Anfrage an Suchanbieter)','Rechercher sur le web (requête transmise aux fournisseurs)','Cerca sul web (invia la ricerca ai fornitori)'],
+ 'Hosted API online. Live discovery is disabled; search uses saved research.':['API online. Live-Suche deaktiviert; die Suche verwendet gespeicherte Recherche.','API hébergée en ligne. Recherche en direct désactivée ; seules les données enregistrées sont utilisées.','API online. Ricerca in tempo reale disattivata; vengono utilizzati i dati salvati.'],
  'Live discovery API not connected in this preview. Search currently filters saved research; a connected provider will discover new products and shops automatically.':['Live-Such-API noch nicht verbunden. Die Suche filtert gespeicherte Recherche; später werden Produkte und Händler automatisch gefunden.','API de recherche en direct non connectée. La recherche filtre les données enregistrées ; une connexion permettra de découvrir de nouveaux marchands.','API di ricerca dal vivo non collegata. La ricerca filtra i dati salvati; il collegamento consentirà di trovare nuovi negozi.'],
  'Product URL':['Produkt-URL','URL du produit','URL del prodotto'],
  'Analyse link':['Link analysieren','Analyser le lien','Analizza link'],

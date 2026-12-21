@@ -56,5 +56,5 @@ async function runDiscovery(){
 }
 capabilities=await getDiscoveryCapabilities(endpoint);
 $('aiSuggest').hidden=!capabilities.enabled;
-$('discoveryState').textContent=capabilities.enabled?'Live discovery enabled · '+capabilities.providers.join(' + ')+' · Your search is sent to external providers.':tx('Live discovery API not connected in this preview. Search currently filters saved research; a connected provider will discover new products and shops automatically.');
+$('discoveryState').textContent=capabilities.enabled?'Live discovery enabled · '+capabilities.providers.join(' + ')+' · Your search is sent to external providers.':capabilities.hosted?tx('Hosted API online. Live discovery is disabled; search uses saved research.'):tx('Live discovery API not connected in this preview. Search currently filters saved research; a connected provider will discover new products and shops automatically.');
 $('aiSuggest').addEventListener('click',runDiscovery);

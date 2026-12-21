@@ -111,14 +111,15 @@ for(const route of mainRoutes){
  const nav='<div class="languages" aria-label="Language">'+locales.map(l=>'<a '+(lang===l?'aria-current="page" ':'')+'href="'+base+(l==='en'?'':l+'/')+route+'">'+l.toUpperCase()+'</a>').join('')+'</div>';
  html=html.replace('</header>',nav+'</header>');
  if(route===''||route.startsWith('categories/'))html=html.replace(/<div class="filters" id="filters">[\s\S]*?<\/div>/,'<nav class="category-pages" aria-label="Categories"><a href="'+prefix+'"'+(route===''?' aria-current="page"':'')+'>All products</a>'+Object.entries(categorySlugs).map(([c,slug])=>'<a href="'+prefix+'categories/'+slug+'/"'+(route==='categories/'+slug+'/'?' aria-current="page"':'')+'>'+x(c)+'</a>').join('')+'</nav>');
+ if(route.startsWith('products/'))html=html.replace('<html lang="en-CH"','<html data-api-base="'+x(process.env.PUBLIC_SEARCH_API||'')+'" lang="en-CH"');
  html=translateHTML(html,lang);
  // Language-specific example query values are intentionally localized.
  if(lang!=='en')html=html.replace('data-query="Headphones under CHF 250"','data-query="'+(await import('../src/locales.mjs')).t(lang,'Headphones under CHF 250')+'"');
  // New release script URLs prevent an old cached market UI from controlling new markup.
- html=html.replace(/(src|href)="([^"]*\/assets\/(?:market\.mjs|import\.mjs|product\.mjs|market\.css))"/g,'$1="$2?v=0.4.1"');
+ html=html.replace(/(src|href)="([^"]*\/assets\/(?:market\.mjs|import\.mjs|product\.mjs|market\.css))"/g,'$1="$2?v=0.4.2"');
  if(origin)html=html.replace('</head>','<link rel="canonical" href="'+origin+prefix+route+'">'+locales.map(l=>'<link rel="alternate" hreflang="'+l+'-CH" href="'+origin+base+(l==='en'?'':l+'/')+route+'">').join('')+'</head>');
  await write((lang==='en'?'':lang+'/')+route+'index.html',html);
  }
 }
 
-for(const f of ['market.mjs','market-core.mjs','import.mjs','import-core.mjs','product.mjs','discovery-client.mjs']){const full=path.join(OUT,'assets',f);const source=await fs.readFile(full,'utf8');await fs.writeFile(full,source.replace(/(from ['"]\.\/[^'"]+\.mjs)(['"])/g,'$1?v=0.4.1$2'));}
+for(const f of ['market.mjs','market-core.mjs','import.mjs','import-core.mjs','product.mjs','discovery-client.mjs']){const full=path.join(OUT,'assets',f);const source=await fs.readFile(full,'utf8');await fs.writeFile(full,source.replace(/(from ['"]\.\/[^'"]+\.mjs)(['"])/g,'$1?v=0.4.2$2'));}
