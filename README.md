@@ -75,3 +75,6 @@ credentials. No secrets or paid API usage are enabled in the public repo.
 
 ## v0.4.2 — Hosted credential-free backend
 The public website is connected to the [Cloudflare Worker health endpoint](https://trovayro-api.jamesgilbert4480.workers.dev/api/health). Coupon, review aggregation, and landed-cost calculation endpoints are hosted. Live discovery and arbitrary retailer lookup deliberately remain disabled. See [hosted API contracts and deployment instructions](docs/HOSTED_API.md). No paid search provider or API credentials have been activated.
+
+## v0.5 — persistent catalogue
+The public review site uses a hosted D1 catalogue, read-only API, and a static fallback. It accepts new operator-reviewed observations without a frontend rebuild; the public site does not crawl the web in credential-free mode. See [catalogue architecture, current evidence and next release gates](docs/CATALOGUE_V05.md).

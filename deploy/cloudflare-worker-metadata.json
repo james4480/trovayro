@@ -2,7 +2,7 @@
   "main_module": "worker.mjs",
   "compatibility_date": "2026-12-21",
   "compatibility_flags": ["nodejs_compat"],
-  "bindings": [],
+  "bindings": [{"type":"d1","name":"CATALOGUE","database_id":"3ba1948f-0292-4e5a-9159-213cb0c600e4"}],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.05,
@@ -11,7 +11,7 @@
     "redact_query_string": true
   },
   "annotations": {
-    "workers/message": "Credential-free calculation API; no external search or paid provider enabled",
-    "workers/tag": "v0.4.2"
+    "workers/message": "Database-backed saved catalogue and credential-free calculation API; no external search or paid provider enabled",
+    "workers/tag": "v0.5.0"
   }
 }

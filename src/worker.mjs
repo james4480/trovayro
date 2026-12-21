@@ -1,9 +1,10 @@
 // Trovayro's credential-free Cloudflare API.
-// No network calls, binding secrets, persistent data or paid search providers.
+// Only a read-only catalogue binding; no network calls or paid providers.
 import {couponEstimate,aggregateReviews} from './pricing-reviews.mjs';
+import {getCatalogue,getProduct,catalogueStatus} from './catalogue-api.mjs';
 import {calculateLandedCost} from './landed-cost.mjs';
 
-export const API_VERSION='0.4.2';
+export const API_VERSION='0.5.0';
 const siteOrigin='https://james4480.github.io';
 const allowedOrigins=new Set([siteOrigin]);
 const maximumBody=32768;
@@ -49,7 +50,7 @@ function landed(input){
  for(const key of ['paymentFX','customsFX'])bounded(input[key],10000);
  return {...calculateLandedCost({...input,shippingConfirmed:false,feesConfirmed:false,checkoutConfirmed:false}),evidence:'Estimate from user-supplied assumptions; not a tax ruling or delivered-price quote.'};
 }
-export async function handleRequest(request){
+export async function handleRequest(request,env={}){
  const url=new URL(request.url),origin=request.headers.get('origin');
  // Browser CORS limits site integration to the project's current origin;
  // these deterministic public APIs are still callable by non-browser clients.
@@ -62,14 +63,22 @@ export async function handleRequest(request){
  try{
   const route=url.pathname;
   if(request.method==='GET'){
-   if(route==='/'||route==='/api/health')return response({status:'ok',service:'Trovayro API',version:API_VERSION,mode:'credential-free',liveDiscovery:false,availableCalculations:paths,site:siteOrigin+'/trovayro/'},200,origin);
-   if(route==='/api/search')return response(capabilities,200,origin);
+   if(route==='/'||route==='/api/health')return response({status:'ok',service:'Trovayro API',version:API_VERSION,mode:'credential-free',liveDiscovery:false,catalogue:!!env.CATALOGUE,availableCalculations:paths,site:siteOrigin+'/trovayro/'},200,origin);
+   if(route==='/api/search')return response({...capabilities,catalogue:!!env.CATALOGUE},200,origin);
+   if(route==='/api/catalog'||route==='/api/catalog/status'||route.startsWith('/api/catalog/products/')){
+    if(!env.CATALOGUE)return response({error:'Catalogue unavailable.'},503,origin);
+    try{const data=route==='/api/catalog'?await getCatalogue(env.CATALOGUE):route==='/api/catalog/status'?await catalogueStatus(env.CATALOGUE):await getProduct(env.CATALOGUE,route.slice('/api/catalog/products/'.length));return response(data,200,origin);}catch(e){return response({error:e.status?e.message:'Catalogue temporarily unavailable.'},e.status||503,origin);}
+   }
    if(route==='/api/product-lookup'||route==='/api/assistant')return response({enabled:false,reason:'Live provider not configured.'},200,origin);
    if(paths.includes(route))return response({error:'Use POST with JSON.'},405,origin,{Allow:'POST, OPTIONS'});
    return response({error:'Route not found.'},404,origin);
   }
   if(request.method!=='POST')return response({error:'Method not allowed.'},405,origin,{Allow:'GET, POST, OPTIONS'});
   if(['/api/search','/api/product-lookup','/api/assistant'].includes(route))return response({error:'Live discovery is disabled. No external provider was called.',mode:'credential-free'},503,origin);
+  if(route==='/api/catalog/search'){
+   if(!env.CATALOGUE)return response({error:'Catalogue unavailable.'},503,origin);
+   const input=await readJSON(request);try{return response(await getCatalogue(env.CATALOGUE,input),200,origin);}catch(e){return response({error:e.status?e.message:'Catalogue temporarily unavailable.'},e.status||503,origin);}
+  }
   if(!paths.includes(route))return response({error:'Route not found.'},404,origin);
   const input=await readJSON(request);
   const result=route==='/api/coupon'?discount(input):route==='/api/reviews/aggregate'?reviews(input):landed(input);

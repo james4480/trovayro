@@ -1,0 +1,15 @@
+{
+ "retrieved":"2026-12-21",
+ "method":"Dated direct retailer pages discovered by open-web research; indexed observations, not verified live quotations or merchant feeds. Exact model/variant and delivery should be rechecked.",
+ "products":[
+  {"id":"sony-xm6-black","name":"Sony WH-1000XM6","variant":"Black · WH1000XM6B.CE7","category":"Audio","keywords":["headphones","kopfhörer","casque","cuffie","ANC","noise cancellation","sony"],"offers":[
+   {"merchant":"Sony Store Switzerland","seller":"Sony Store Switzerland","currency":"CHF","price":269,"shipping":0,"status":"Indexed 2 days before research; free shipping stated above CHF 50. Verify checkout.","older":true,"url":"https://www.sony.ch/store/de/product/wh1000xm6b.ce7/1000X-Serie-Kabellose-Noise-Cancelling-Kopfh%C3%B6rer-WH-1000XM6"},
+   {"merchant":"Fust","seller":"Fust","currency":"CHF","price":279.95,"shipping":0,"status":"Indexed 3 days before research; free delivery stated. Verify checkout.","older":true,"url":"https://www.fust.ch/tv-audio-gaming/casque-headset/casque-over-ear-casque-on-ear/sony-wh-1000xm6-black-/p/10821013"}
+  ]},
+  {"id":"garmin-forerunner-970-black","name":"Garmin Forerunner 970","variant":"47 mm · Black · 010-02969-10","category":"Sports & outdoors","keywords":["garmin","running","smartwatch","triathlon","sportuhr","montre","orologio"],"offers":[
+   {"merchant":"Brack","seller":"Brack","currency":"CHF","price":563,"shipping":0,"status":"Indexed 2 days before research; free delivery stated. Verify checkout.","older":true,"url":"https://www.brack.ch/garmin-forerunner-970-black-amp-yellow-1919630"},
+   {"merchant":"Garmin Shop Switzerland","seller":"Garmin Shop Switzerland","currency":"CHF","price":649,"shipping":null,"status":"Indexed 3 days before research; shipping not documented in source. Verify checkout.","older":true,"url":"https://www.garminshop.ch/Sport-und-Training/Laufen-und-weitere-Sportarten/Forerunner-970-und-Zubehoer/Forerunner-970-Schwarz-Carbongrau-DLC-Titan-mit-Silikon-Wechselarmband-Schwarz-Transparent.html"},
+   {"merchant":"Primal","seller":"Primal","currency":"CHF","price":629,"shipping":null,"status":"Older indexed price (last month); Swiss shipping unknown. Verify checkout.","older":true,"url":"https://primal.ch/fr/online-shop/technique/montres-sportifs/velo/3067/garmin-forerunner-970-black/gray-dlc-titanium?c=177"}
+  ]}
+ ]
+}

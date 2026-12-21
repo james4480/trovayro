@@ -2,6 +2,21 @@ export const locales=['en','de','fr','it'];
 // English UI source phrase -> German, French, Italian. Evidence from retailers
 // is deliberately retained in its original language.
 const entries={
+ 'Saved price observations':['Gespeicherte Preisbeobachtungen','Prix observés enregistrés','Prezzi osservati salvati'],
+ 'Searching saved catalogue observations…':['Gespeicherte Angebote werden durchsucht…','Recherche dans les offres enregistrées…','Ricerca nelle offerte salvate…'],
+ 'Hosted catalogue online · saved observations, not live prices.':['Katalog online · gespeicherte Beobachtungen, keine Live-Preise.','Catalogue en ligne · observations enregistrées, pas de prix en direct.','Catalogo online · osservazioni salvate, non prezzi in tempo reale.'],
+ 'Hosted catalogue unavailable. Showing the local research snapshot.':['Katalog nicht verfügbar. Lokale Recherche wird angezeigt.','Catalogue indisponible. Affichage de la recherche locale.','Catalogo non disponibile. Visualizzazione della ricerca locale.'],
+ 'Saved price observations — not live or checkout-confirmed.':['Gespeicherte Preisbeobachtungen — nicht live oder an der Kasse bestätigt.','Prix observés enregistrés — ni en direct ni confirmés à la caisse.','Prezzi osservati salvati — non in tempo reale o confermati al checkout.'],
+ 'Product reviews':['Produktbewertungen','Avis produits','Recensioni prodotti'],
+ 'No sourced ratings yet.':['Noch keine Bewertungen mit Quellen.','Aucun avis sourcé pour le moment.','Nessuna recensione con fonte.'],
+ 'Promotions and discounts':['Aktionen und Rabatte','Promotions et réductions','Promozioni e sconti'],
+ 'Price observations':['Preisbeobachtungen','Observations de prix','Osservazioni dei prezzi'],
+ 'Loading product observations…':['Produktbeobachtungen werden geladen…','Chargement des observations…','Caricamento delle osservazioni…'],
+ 'Product observations are unavailable. Return to price comparison and try again.':['Produktdaten nicht verfügbar. Kehre zum Preisvergleich zurück.','Données indisponibles. Retournez au comparateur.','Dati non disponibili. Torna al confronto prezzi.'],
+ 'Shipping':['Versand','Livraison','Spedizione'],
+ 'Total':['Gesamtpreis','Total','Totale'],
+ 'Latest catalogue observations':['Neueste Katalogbeobachtungen','Observations récentes du catalogue','Ultime osservazioni del catalogo'],
+
  'Price comparison':['Preisvergleich','Comparateur de prix','Confronto prezzi'],
  'Import calculator':['Importrechner','Calculateur d’importation','Calcolatore d’importazione'],
  'Methodology':['Methodik','Méthodologie','Metodologia'],
