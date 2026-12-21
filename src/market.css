@@ -2,3 +2,4 @@
 
 .search-hero{padding:30px 36px 25px}.search-hero h1{font-size:clamp(36px,4.4vw,58px);letter-spacing:-.055em;margin:12px 0}.search-hero .search{margin-top:16px}.import-title h1{font-size:clamp(36px,4.5vw,57px)}@media(max-width:680px){.search-hero{padding:23px 18px}.search-hero h1{font-size:40px}}
 .languages,.category-pages{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.languages a{font-size:12px;color:var(--muted);font-weight:700;padding:5px}.languages a[aria-current=page]{color:var(--green);background:#eaf2e7;border-radius:4px}.category-pages{margin:12px 0}.category-pages a{font-size:13px;font-weight:650;border:1px solid var(--line);padding:8px 12px;border-radius:8px;background:white;color:var(--green)}@media(max-width:880px){.header{flex-wrap:wrap;gap:8px}.languages{margin-left:auto}.header nav{flex-wrap:wrap}}
+.category-pages a[aria-current=page]{background:var(--green);color:white;border-color:var(--green)}.catalog-toolbar .category-pages{margin:0}
