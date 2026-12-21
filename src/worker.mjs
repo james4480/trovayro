@@ -4,7 +4,7 @@ import {couponEstimate,aggregateReviews} from './pricing-reviews.mjs';
 import {getCatalogue,getProduct,catalogueStatus} from './catalogue-api.mjs';
 import {calculateLandedCost} from './landed-cost.mjs';
 
-export const API_VERSION='0.5.0';
+export const API_VERSION='0.6.0';
 const siteOrigin='https://james4480.github.io';
 const allowedOrigins=new Set([siteOrigin]);
 const maximumBody=32768;

@@ -78,3 +78,11 @@ The public website is connected to the [Cloudflare Worker health endpoint](https
 
 ## v0.5 — persistent catalogue
 The public review site uses a hosted D1 catalogue, read-only API, and a static fallback. It accepts new operator-reviewed observations without a frontend rebuild; the public site does not crawl the web in credential-free mode. See [catalogue architecture, current evidence and next release gates](docs/CATALOGUE_V05.md).
+
+## v0.6 — search-first comparison
+Discovery no longer depends on a pre-existing product catalogue. Arbitrary
+exact-model and category queries share the same result card and optional
+source-backed, count-weighted review summary as saved observations.
+The hosted prototype still uses explicitly labelled saved observations
+because open-web search credentials and production budgets are not enabled.
+See [search architecture](docs/DISCOVERY.md).

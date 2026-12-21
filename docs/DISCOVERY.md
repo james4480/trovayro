@@ -89,3 +89,33 @@ Dynamic discovery results are rendered on the search page; creating
 permanent verified product pages for arbitrary results needs persistent
 identity and a verification pipeline. Language routes EN/DE/FR/IT include
 localized core labels; source notes and some dynamic copy remain English.
+
+## v0.6 — search-first output, not catalogue-first
+Do not seed 100–200 products as a dependency for search launch. Arbitrary
+searches (including new models and new merchants) should call the enabled
+discovery provider first, without a product-ID constraint. The database is
+an optional cache, historical observation store, and eventual SEO catalogue.
+If discovery is disabled, explicitly label fallback as saved observations;
+missing exact variants must not return unrelated products based just on colour.
+
+Each search returns a list of distinct product variants. One exact query
+(e.g. Google Pixel 10 Black) may produce one card per matching storage
+configuration; a category query (Android phone) may produce multiple model
+cards. Both discovery and saved results use the same comparison renderer:
+name, precise variant, advertised CHF item price, estimated/listed delivered
+total separately, sourced count-weighted product rating, review count, offer
+rows with retailer evidence and expandable rating sources. Rating sort places
+missing ratings last. No store-level or editorial rating is included. Only
+cited review aggregates with explicit count, 5-point scale, product scope
+and model/exact-variant scope are accepted from the AI adapter. One group per
+domain and explicitly reported shared pools are deduplicated; undisclosed
+syndication can overlap. The structured shopping adapter does not promote
+ambiguous ratings into product scores. Prices and review aggregates extracted
+by AI are cited, not independently verified. No raw reviews are copied.
+
+Exact and broad query integration tests use synthetic provider responses
+only; no fixture offers or ratings are shown on the public site. No provider
+was activated or credential used in production. Define a budget, protected
+beta access, and request quotas before enabling a paid provider. Prioritize
+real discovery pilot accuracy/coverage, not manual catalogue expansion, then
+persist verified useful records for historical prices and indexable pages.

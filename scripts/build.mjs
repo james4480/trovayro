@@ -78,7 +78,8 @@ await write('route-manifest.json',JSON.stringify({base,origin,mode:'demo',routes
 console.log('Built '+routes.length+' static locale pages + root alias; demo pages intentionally noindex.');
 
 // Public review landing: observed sources are separate from fictional demo pages.
-for(const f of ['market.css','market.mjs','market-core.mjs','import.mjs','import-core.mjs','discovery-client.mjs','pricing-reviews.mjs','product.mjs','catalog-product.mjs','locales.mjs'])await write('assets/'+f,await fs.readFile(path.join(ROOT,'src',f)));
+for(const f of ['market.css','market.mjs','market-core.mjs','import.mjs','import-core.mjs','discovery-client.mjs','comparison-card.mjs','pricing-reviews.mjs','product.mjs','catalog-product.mjs','locales.mjs'])await write('assets/'+f,await fs.readFile(path.join(ROOT,'src',f)));
+await write('assets/reviews.research.json',await fs.readFile(path.join(ROOT,'data/reviews.research.json')));
 await write('assets/catalog.research.json',await fs.readFile(path.join(ROOT,'data/catalog.research.json')));
 await write('index.html',(await fs.readFile(path.join(ROOT,'src/market.html'),'utf8')).replaceAll('{{BASE}}',base).replaceAll('{{SEARCH_API}}',x(process.env.PUBLIC_SEARCH_API||'')));
 
@@ -117,10 +118,10 @@ for(const route of mainRoutes){
  // Language-specific example query values are intentionally localized.
  if(lang!=='en')html=html.replace('data-query="Headphones under CHF 250"','data-query="'+(await import('../src/locales.mjs')).t(lang,'Headphones under CHF 250')+'"');
  // New release script URLs prevent an old cached market UI from controlling new markup.
- html=html.replace(/(src|href)="([^"]*\/assets\/(?:market\.mjs|import\.mjs|product\.mjs|catalog-product\.mjs|market\.css))"/g,'$1="$2?v=0.5.0"');
+ html=html.replace(/(src|href)="([^"]*\/assets\/(?:market\.mjs|import\.mjs|product\.mjs|catalog-product\.mjs|market\.css))"/g,'$1="$2?v=0.6.0"');
  if(origin)html=html.replace('</head>','<link rel="canonical" href="'+origin+prefix+route+'">'+locales.map(l=>'<link rel="alternate" hreflang="'+l+'-CH" href="'+origin+base+(l==='en'?'':l+'/')+route+'">').join('')+'</head>');
  await write((lang==='en'?'':lang+'/')+route+'index.html',html);
  }
 }
 
-for(const f of ['market.mjs','market-core.mjs','import.mjs','import-core.mjs','product.mjs','catalog-product.mjs','discovery-client.mjs']){const full=path.join(OUT,'assets',f);const source=await fs.readFile(full,'utf8');await fs.writeFile(full,source.replace(/(from ['"]\.\/[^'"]+\.mjs)(['"])/g,'$1?v=0.5.0$2'));}
+for(const f of ['market.mjs','market-core.mjs','import.mjs','import-core.mjs','product.mjs','catalog-product.mjs','discovery-client.mjs','comparison-card.mjs']){const full=path.join(OUT,'assets',f);const source=await fs.readFile(full,'utf8');await fs.writeFile(full,source.replace(/(from ['"]\.\/[^'"]+\.mjs)(['"])/g,'$1?v=0.6.0$2'));}

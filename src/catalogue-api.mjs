@@ -21,7 +21,10 @@ async function hydrate(db,products,now=Date.now()){
  const rows=await all(db,'WITH newest AS (SELECT *,row_number() OVER(PARTITION BY product_id,retailer_key ORDER BY retrieved_at DESC,id DESC) AS rn FROM offer_observations WHERE product_id IN ('+slots+')), capped AS (SELECT *,row_number() OVER(PARTITION BY product_id ORDER BY retrieved_at DESC,id DESC) AS display_rank FROM newest WHERE rn=1) SELECT * FROM capped WHERE display_rank<=? ORDER BY product_id,display_rank',[...ids,maxOffers]);
  const grouped=new Map();
  for(const r of rows){const o=offer(r,now);if(o){if(!grouped.has(r.product_id))grouped.set(r.product_id,[]);grouped.get(r.product_id).push(o);}}
- return products.map(p=>({...parse(p.payload),id:p.id,identityState:p.identity_state,offers:grouped.get(p.id)||[],catalogueSource:'database',editorialApproved:!!p.editorial_approved}));
+ const reviewRows=await all(db,`WITH ranked AS (SELECT *,row_number() OVER(PARTITION BY product_id,review_group ORDER BY observed_at DESC,CAST(json_extract(payload,'$.count') AS INTEGER) DESC,id DESC) AS rn FROM review_observations WHERE product_id IN (${slots})), capped AS (SELECT *,row_number() OVER(PARTITION BY product_id ORDER BY observed_at DESC,id DESC) AS display_rank FROM ranked WHERE rn=1) SELECT * FROM capped WHERE display_rank<=?`,[...ids,24]);
+ const reviewGroups=new Map();
+ for(const r of reviewRows){const x=parse(r.payload);if(!validMerchantLink(x.url))continue;if(!reviewGroups.has(r.product_id))reviewGroups.set(r.product_id,[]);reviewGroups.get(r.product_id).push(x);}
+ return products.map(p=>{const reviewSources=reviewGroups.get(p.id)||[];return {...parse(p.payload),id:p.id,identityState:p.identity_state,offers:grouped.get(p.id)||[],reviewSources,reviewSummary:aggregateReviews(reviewSources),catalogueSource:'database',editorialApproved:!!p.editorial_approved};});
 }
 export async function getCatalogue(db,{query='',category='All'}={}){
  if(typeof query!=='string'||query.length>400||!cats.has(category))throw queryError('Invalid catalogue query or category.');

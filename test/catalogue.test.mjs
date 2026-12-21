@@ -64,3 +64,9 @@ test('promotions require reviewed official terms, expiry and permission; not app
  const result=promotionBatch([promo],'2026-12-21');assert.equal(result.batch.length,1);apply(result.batch);
  const p=await getProduct(adapter,'sony-xm5');assert.equal(p.promotions.length,1);assert.equal(p.promotions[0].conditional,true);assert.equal(p.promotions[0].checkoutConfirmed,false);assert.equal(p.product.offers[0].price,199);db.close();
 });
+test('saved search returns the same sourced weighted review summary as product details', {skip:!sqlite},async()=>{
+ const {db,adapter}=await fixture();
+ const r=await getCatalogue(adapter,{query:'Sony WH-1000XM5'});
+ assert.equal(r.products.length,1);assert.equal(r.products[0].reviewSummary.rating,4.5);assert.equal(r.products[0].reviewSummary.count,3149);
+ const airpods=await getCatalogue(adapter,{query:'AirPods Pro 3'});assert.equal(airpods.products[0].reviewSummary.count,1797);db.close();
+});

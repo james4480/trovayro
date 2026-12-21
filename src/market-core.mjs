@@ -9,14 +9,14 @@ export function findProducts(catalog,query='',category='All'){
  const cleaned=query.toLowerCase().replace(/\b(under|below|budget|less than|max|up to|unter|bis)\s*(?:chf\s*)?\d+(?:[.,]\d+)?\s*(?:chf|francs?)?\b/g,' ');
  const budgetMatch=query.match(/(?:under|below|budget|less than|max|up to|unter|bis)\s*(?:chf\s*)?(\d+(?:[.,]\d+)?)/i);
  const budget=budgetMatch?Number(budgetMatch[1].replace(',','.')):null;
- const ignored=new Set(['find','me','a','an','the','for','compare','best','price','prices','cheap','cheapest','show','what','is','are','i','want','looking','buy','in','switzerland','swiss','recommend','please','good','with','and','to','cost','chf','deal','deals','can','you','some','get','of','shopping','available']);
- const tokens=cleaned.split(/[^\p{L}\p{N}]+/u).filter(t=>t.length>1&&!ignored.has(t));
+ const ignored=new Set(['find','me','a','an','the','for','compare','best','price','prices','cheap','cheapest','show','what','is','are','i','want','looking','buy','in','switzerland','swiss','recommend','please','good','with','and','to','cost','chf','deal','deals','can','you','some','get','of','shopping','available','à','de','di','der','die','das','für','mir','suche','cherche','trova','un','une','uno']);
+ const tokens=cleaned.split(/[^\p{L}\p{N}]+/u).filter(t=>(t.length>1||/^\d$/.test(t))&&!ignored.has(t));
  const rows=catalog.products.filter(p=>category==='All'||p.category===category).map(p=>{
   const hay=[p.name,p.variant,p.category,...p.keywords].join(' ').toLowerCase();
   const score=tokens.filter(t=>hay.includes(t)).length;
   const totals=p.offers.map(observedTotal).filter(v=>v!==null);
   return {p,score,lowest:totals.length?Math.min(...totals):null};
- }).filter(r=>(!tokens.length||r.score>0)&&(budget===null||(r.lowest!==null&&r.lowest<=budget)));
+ }).filter(r=>(!tokens.length||r.score===tokens.length)&&(budget===null||(r.lowest!==null&&r.lowest<=budget)));
  rows.sort((a,b)=>b.score-a.score||(a.lowest??Infinity)-(b.lowest??Infinity));
  return {rows,budget,tokens};
 }
