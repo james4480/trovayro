@@ -1,18 +1,259 @@
 {
-  "retrieved":"2026-12-21",
-  "method":"Limited public retailer pages and indexed results consulted on this date; cached observations, not live feeds or checkout confirmations.",
-  "products":[
-    {"id":"sony-xm5","name":"Sony WH-1000XM5","variant":"Black · hard case variant","category":"Audio","keywords":["headphones","anc","noise cancelling","sony","kopfhörer","headset","wireless"],"offers":[
-      {"merchant":"MediaMarkt","seller":"MediaMarkt (listing; verify seller)","currency":"CHF","price":199,"shipping":0,"status":"Listed free delivery; unconfirmed at checkout","url":"https://www.mediamarkt.ch/de/product/_sony-wh-1000xm5-2129517.html"},
-      {"merchant":"Digitec","seller":"Digitec marketplace listing; verify seller","currency":"CHF","price":199,"shipping":0,"status":"Listed free delivery; unconfirmed at checkout","url":"https://www.digitec.ch/de/s1/product/sony-wh-1000xm5-anc-30-h-kabelgebunden-kabellos-kopfhoerer-20761668?shid=2044034"}
-    ]},
-    {"id":"midea-portasplit","name":"Midea PortaSplit","variant":"12,000 BTU · confirm Swiss plug and package","category":"Home & living","keywords":["midea","air conditioner","climate","cooling","klimaanlage","split","portable"],"offers":[
-      {"merchant":"Venova","seller":"Venova","currency":"CHF","price":1198,"shipping":null,"status":"Shipping not verified; no delivered total","url":"https://www.venova.ch/de/raumklima/heizluefter/198878/midea-portasplit-split-klimaanlage-12.000-btu-kuehlen-a-heizen-a"},
-      {"merchant":"Galaxus","seller":"Venova CH via Galaxus","currency":"CHF","price":1413.90,"shipping":0,"status":"Listed free delivery; same underlying seller; verify variant","url":"https://www.galaxus.ch/de/s2/product/midea-portasplit-42-m-12000-btuh-klimaanlage-40851329"}
-    ]},
-    {"id":"airpods-pro-3","name":"Apple AirPods Pro 3","variant":"In-ear · verify generation and seller","category":"Audio","keywords":["earbuds","airpods","apple","anc","headphones","kopfhörer","wireless"],"offers":[
-      {"merchant":"Digitec","seller":"Digitec marketplace listing; verify seller","currency":"CHF","price":179,"shipping":0,"status":"Listed free delivery; unconfirmed at checkout","url":"https://www.digitec.ch/de/s1/product/apple-airpods-pro-3-anc-8-h-kabellos-kopfhoerer-61940134?tagIds=1383"},
-      {"merchant":"MediaMarkt","seller":"MediaMarkt campaign","currency":"CHF","price":179,"shipping":null,"status":"Delivery unavailable in campaign observation","available":false,"url":"https://www.mediamarkt.ch/de/specials/apple-days"}
-    ]}
+  "retrieved": "2026-12-21",
+  "method": "Public retailer listings and cached indexed observations consulted 2026-12-21; no live feeds or checkout confirmation. Source freshness is identified per older observation; similar variants require checkout verification.",
+  "products": [
+    {
+      "id": "sony-xm5",
+      "name": "Sony WH-1000XM5",
+      "variant": "Black · hard case variant",
+      "category": "Audio",
+      "keywords": [
+        "headphones",
+        "anc",
+        "noise cancelling",
+        "sony",
+        "kopfhörer",
+        "headset",
+        "wireless"
+      ],
+      "offers": [
+        {
+          "merchant": "MediaMarkt",
+          "seller": "MediaMarkt (listing; verify seller)",
+          "currency": "CHF",
+          "price": 199,
+          "shipping": 0,
+          "status": "Listed free delivery; unconfirmed at checkout",
+          "url": "https://www.mediamarkt.ch/de/product/_sony-wh-1000xm5-2129517.html"
+        },
+        {
+          "merchant": "Digitec",
+          "seller": "Digitec marketplace listing; verify seller",
+          "currency": "CHF",
+          "price": 199,
+          "shipping": 0,
+          "status": "Listed free delivery; unconfirmed at checkout",
+          "url": "https://www.digitec.ch/de/s1/product/sony-wh-1000xm5-anc-30-h-kabelgebunden-kabellos-kopfhoerer-20761668?shid=2044034"
+        }
+      ],
+      "imagePosition": "0% 0%"
+    },
+    {
+      "id": "midea-portasplit",
+      "name": "Midea PortaSplit",
+      "variant": "12,000 BTU · confirm Swiss plug and package",
+      "category": "Home & living",
+      "keywords": [
+        "midea",
+        "air conditioner",
+        "climate",
+        "cooling",
+        "klimaanlage",
+        "split",
+        "portable"
+      ],
+      "offers": [
+        {
+          "merchant": "Venova",
+          "seller": "Venova",
+          "currency": "CHF",
+          "price": 1198,
+          "shipping": null,
+          "status": "Shipping not verified; no delivered total",
+          "url": "https://www.venova.ch/de/raumklima/heizluefter/198878/midea-portasplit-split-klimaanlage-12.000-btu-kuehlen-a-heizen-a"
+        },
+        {
+          "merchant": "Galaxus",
+          "seller": "Venova CH via Galaxus",
+          "currency": "CHF",
+          "price": 1413.9,
+          "shipping": 0,
+          "status": "Listed free delivery; same underlying seller; verify variant",
+          "url": "https://www.galaxus.ch/de/s2/product/midea-portasplit-42-m-12000-btuh-klimaanlage-40851329"
+        }
+      ],
+      "imagePosition": "50% 0%"
+    },
+    {
+      "id": "airpods-pro-3",
+      "name": "Apple AirPods Pro 3",
+      "variant": "In-ear · verify generation and seller",
+      "category": "Audio",
+      "keywords": [
+        "earbuds",
+        "airpods",
+        "apple",
+        "anc",
+        "headphones",
+        "kopfhörer",
+        "wireless"
+      ],
+      "offers": [
+        {
+          "merchant": "Digitec",
+          "seller": "Digitec marketplace listing; verify seller",
+          "currency": "CHF",
+          "price": 179,
+          "shipping": 0,
+          "status": "Listed free delivery; unconfirmed at checkout",
+          "url": "https://www.digitec.ch/de/s1/product/apple-airpods-pro-3-anc-8-h-kabellos-kopfhoerer-61940134?tagIds=1383"
+        },
+        {
+          "merchant": "MediaMarkt",
+          "seller": "MediaMarkt campaign",
+          "currency": "CHF",
+          "price": 179,
+          "shipping": null,
+          "status": "Delivery unavailable in campaign observation",
+          "available": false,
+          "url": "https://www.mediamarkt.ch/de/specials/apple-days"
+        }
+      ]
+    },
+    {
+      "id": "iphone-17-256",
+      "name": "Apple iPhone 17",
+      "variant": "256 GB · Black · new",
+      "category": "Phones",
+      "keywords": [
+        "iphone",
+        "apple",
+        "smartphone",
+        "phone",
+        "handy",
+        "256gb",
+        "256",
+        "ios"
+      ],
+      "offers": [
+        {
+          "merchant": "Digitec",
+          "seller": "Verify marketplace seller",
+          "currency": "CHF",
+          "price": 849,
+          "shipping": 0,
+          "status": "Listed free Swiss shipping; in stock in source",
+          "url": "https://www.digitec.ch/de/s1/product/apple-iphone-17-256-gb-schwarz-630-dual-sim-5g-smartphone-61962931"
+        },
+        {
+          "merchant": "MediaMarkt",
+          "seller": "Campaign listing",
+          "currency": "CHF",
+          "price": 849,
+          "shipping": 0,
+          "status": "Listed free Swiss shipping; product on category page",
+          "url": "https://www.mediamarkt.ch/de/category/iphone-17-202509092020.html"
+        }
+      ]
+    },
+    {
+      "id": "switch-2",
+      "name": "Nintendo Switch 2",
+      "variant": "Standard console · no game bundle; verify package and revision",
+      "category": "Gaming",
+      "keywords": [
+        "nintendo",
+        "switch",
+        "console",
+        "gaming",
+        "konsole",
+        "games"
+      ],
+      "offers": [
+        {
+          "merchant": "MediaMarkt",
+          "seller": "Campaign listing",
+          "currency": "CHF",
+          "price": 399,
+          "shipping": 0,
+          "status": "Listed free Swiss shipping; standalone console",
+          "url": "https://www.mediamarkt.ch/de/specials/nintendo-special"
+        },
+        {
+          "merchant": "Digitec",
+          "seller": "Verify marketplace seller",
+          "currency": "CHF",
+          "price": 401,
+          "shipping": 0,
+          "status": "Listed free Swiss shipping; verify package revision",
+          "url": "https://www.digitec.ch/de/s1/product/nintendo-switch-2-spielkonsole-76074259?tagIds=946"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s26",
+      "name": "Samsung Galaxy S26",
+      "variant": "256 GB · Black · new",
+      "category": "Phones",
+      "keywords": [
+        "samsung",
+        "galaxy",
+        "s26",
+        "smartphone",
+        "phone",
+        "handy",
+        "256gb",
+        "256",
+        "android"
+      ],
+      "offers": [
+        {
+          "merchant": "Digitec",
+          "seller": "Verify marketplace seller",
+          "currency": "CHF",
+          "price": 619,
+          "shipping": null,
+          "status": "Listed in stock; Swiss shipping not confirmed",
+          "url": "https://www.digitec.ch/de/s1/product/samsung-galaxy-s26-256-gb-schwarz-630-sim-esim-5g-smartphone-66787200?tagIds=1283"
+        },
+        {
+          "merchant": "MediaMarkt",
+          "seller": "Bohnet Trade marketplace seller",
+          "currency": "CHF",
+          "price": 675,
+          "shipping": 0,
+          "status": "Listed free shipping; verify regional warranty",
+          "url": "https://www.mediamarkt.ch/de/product/_samsung-galaxy-s26-256gb-256-gb-schwarz-schwarz-dual-sim-173939351.html"
+        }
+      ]
+    },
+    {
+      "id": "garmin-edge-1050",
+      "name": "Garmin Edge 1050",
+      "variant": "Standalone bike computer · not sensor bundle",
+      "category": "Sports & outdoors",
+      "keywords": [
+        "garmin",
+        "edge",
+        "1050",
+        "bike",
+        "cycling",
+        "gps",
+        "fietscomputer",
+        "velocomputer"
+      ],
+      "offers": [
+        {
+          "merchant": "Digitec",
+          "seller": "Verify marketplace seller",
+          "currency": "CHF",
+          "price": 592,
+          "shipping": 0,
+          "status": "Older indexed observation (Nov 2026); recheck price and stock",
+          "url": "https://www.digitec.ch/en/s1/product/garmin-edge-1050-gps-bike-computers-46892662",
+          "older": true
+        },
+        {
+          "merchant": "Brack",
+          "seller": "Brack listing",
+          "currency": "CHF",
+          "price": 592,
+          "shipping": 0,
+          "status": "Older indexed observation (Oct 2026); recheck price and stock",
+          "url": "https://www.brack.ch/garmin-fahrrad-gps-edge-1050-1748541",
+          "older": true
+        }
+      ]
+    }
   ]
 }

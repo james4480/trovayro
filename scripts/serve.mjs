@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {suggestProducts} from './assistant-api.mjs';
+import {lookupProduct} from './product-lookup.mjs';
 const root=fileURLToPath(new URL('../dist/',import.meta.url)),port=Number(process.env.PORT||4173);
 const catalog=JSON.parse(await fs.readFile(new URL('../data/catalog.research.json',import.meta.url),'utf8'));
 const key=process.env.OPENAI_API_KEY,model=process.env.OPENAI_MODEL;
@@ -12,6 +13,13 @@ const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/ja
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
+  if(url.pathname==='/api/product-lookup'){
+   if(req.method==='GET')return json(res,200,{enabled:!!process.env.APPROVED_PRODUCT_LOOKUP_HOSTS});
+   if(req.method!=='POST')return json(res,405,{error:'Method unavailable'});
+   if(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host||!String(req.headers['content-type']).startsWith('application/json'))return json(res,403,{error:'Same-origin JSON request required'});
+   let body='';for await(const chunk of req){body+=chunk;if(body.length>4096)return json(res,413,{error:'Request too large'});}
+   try{const {url:productURL}=JSON.parse(body);if(typeof productURL!=='string'||productURL.length>2048)return json(res,400,{error:'Invalid product URL'});const approvedHosts=(process.env.APPROVED_PRODUCT_LOOKUP_HOSTS||'').split(',').map(x=>x.trim()).filter(Boolean);return json(res,200,await lookupProduct(productURL,{approvedHosts}));}catch{return json(res,502,{offer:null,reason:'Retailer lookup unavailable; enter price manually.'});}
+  }
   if(url.pathname==='/api/assistant'){
    if(req.method==='GET')return json(res,200,{enabled:!!key&&!!model&&calls<limit});
    if(req.method!=='POST')return json(res,405,{error:'Method unavailable'});

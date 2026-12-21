@@ -78,6 +78,10 @@ await write('route-manifest.json',JSON.stringify({base,origin,mode:'demo',routes
 console.log('Built '+routes.length+' static locale pages + root alias; demo pages intentionally noindex.');
 
 // Public review landing: observed sources are separate from fictional demo pages.
-for(const f of ['market.css','market.mjs','market-core.mjs'])await write('assets/'+f,await fs.readFile(path.join(ROOT,'src',f)));
+for(const f of ['market.css','market.mjs','market-core.mjs','import.mjs','import-core.mjs'])await write('assets/'+f,await fs.readFile(path.join(ROOT,'src',f)));
 await write('assets/catalog.research.json',await fs.readFile(path.join(ROOT,'data/catalog.research.json')));
 await write('index.html',(await fs.readFile(path.join(ROOT,'src/market.html'),'utf8')).replaceAll('{{BASE}}',base));
+
+await write('assets/import.research.json',await fs.readFile(path.join(ROOT,'data/import.research.json')));
+await write('import/index.html',(await fs.readFile(path.join(ROOT,'src/import.html'),'utf8')).replaceAll('{{BASE}}',base));
+await write('methodology/index.html',(await fs.readFile(path.join(ROOT,'src/methodology.html'),'utf8')).replaceAll('{{BASE}}',base));

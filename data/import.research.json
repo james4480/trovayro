@@ -1,0 +1,53 @@
+{
+  "retrieved": "2026-12-21",
+  "listings": [
+    {
+      "id": "bike-discount-edge-1050",
+      "productId":"garmin-edge-1050",
+      "name": "Garmin Edge 1050",
+      "merchant": "Bike-Discount Germany",
+      "url": "https://www.bike-discount.de/de/garmin-edge-1050-gps-fahrradcomputer",
+      "price": 524.99,
+      "currency": "EUR",
+      "country": "DE",
+      "foreignVatRate": 19,
+      "vatEvidence":"Listing displayed 19% German VAT. Select Switzerland on the merchant site to obtain the actual checkout price and Swiss tax terms.",
+      "shipping": 14.99,
+      "shippingEvidence": "Published standard parcel shipping to Switzerland; verify that this product qualifies. Bulky goods and bicycles have other fees.",
+      "shippingSource":"https://www.bike-discount.de/de/service-fuer-unsere-schweizer-kunden",
+      "shippingDate":"2026-12-21",
+      "shippingOptions":[{"name":"Standard parcel","amount":14.99},{"name":"Bulky item","amount":39.99},{"name":"Bicycle","amount":199.99}],
+      "shippingConfirmed": false,
+      "internationalDelivery":"published country-level shipping tariff; product eligibility and checkout total unconfirmed",
+      "ordinaryIndustrial":true
+    },
+    {
+      "id":"mm-de-xm5",
+      "productId":"sony-xm5",
+      "name":"Sony WH-1000XM5",
+      "merchant":"MediaMarkt Germany (Sony seller)",
+      "url":"https://www.mediamarkt.de/de/product/_sony-wh-1000xm5-kopfhorer-mit-mikrofon-ohrumschliessend-on-ear-bluetooth-100272932.html",
+      "price":209,
+      "currency":"EUR",
+      "country":"DE",
+      "vatEvidence":"Displayed with tax; the actual foreign VAT and export treatment must be confirmed.",
+      "shipping":null,
+      "internationalDelivery":"Swiss shipping not confirmed; German free delivery cannot be used for Switzerland",
+      "ordinaryIndustrial":true
+    },
+    {
+      "id":"mm-de-airpods3",
+      "productId":"airpods-pro-3",
+      "name":"Apple AirPods Pro 3",
+      "merchant":"MediaMarkt Germany",
+      "url":"https://www.mediamarkt.de/de/product/_apple-airpods-pro-3-in-ear-kopfhorer-bluetooth-white-3013574.html",
+      "price":199,
+      "currency":"EUR",
+      "country":"DE",
+      "vatEvidence":"Displayed with tax; the actual foreign VAT and export treatment must be confirmed.",
+      "shipping":null,
+      "internationalDelivery":"Swiss shipping not confirmed; German free delivery cannot be used for Switzerland",
+      "ordinaryIndustrial":true
+    }
+  ]
+}
