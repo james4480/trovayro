@@ -5,6 +5,7 @@ export function observedTotal(offer){
  return Math.round((offer.price+offer.shipping)*100)/100;
 }
 export function findProducts(catalog,query='',category='All'){
+ query=query.toLowerCase().replace(/kopfhörer|casques?|écouteurs|cuffie|auricolari/g,'headphones').replace(/moins de|jusqu[’']à|sous|sotto|meno di|fino a/g,'under');
  const cleaned=query.toLowerCase().replace(/\b(under|below|budget|less than|max|up to|unter|bis)\s*(?:chf\s*)?\d+(?:[.,]\d+)?\s*(?:chf|francs?)?\b/g,' ');
  const budgetMatch=query.match(/(?:under|below|budget|less than|max|up to|unter|bis)\s*(?:chf\s*)?(\d+(?:[.,]\d+)?)/i);
  const budget=budgetMatch?Number(budgetMatch[1].replace(',','.')):null;

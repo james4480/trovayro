@@ -73,7 +73,7 @@ async function analyseLink(){
       if(run!==lookupRun)return;
       if(data.offer&&typeof data.offer.price==='number'&&['EUR','GBP','USD','CHF'].includes(data.offer.currency)){
         $('price').value=data.offer.price;changeCurrency(data.offer.currency);
-        $('linkStatus').textContent='Merchant structured price found: '+data.offer.name+' · '+money(data.offer.price,data.offer.currency)+'. Confirm the variant and Swiss checkout. Delivery remains unknown.';
+        $('linkStatus').textContent='Source-extracted price found: '+data.offer.name+' · '+money(data.offer.price,data.offer.currency)+'. Confirm the variant and Swiss checkout. Confirm shipping separately; delivery is not checkout-verified.';
       }
     }
   }catch{}

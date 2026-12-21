@@ -1,0 +1,12 @@
+{
+  "sony-xm5":[
+    {"merchant":"Digitec","group":"digitec-galaxus","scope":"product","rating":4.5,"count":1873,"observed":"2026-12-21","url":"https://www.digitec.ch/de/s1/product/sony-wh-1000xm5-anc-30-h-kabelgebunden-kabellos-kopfhoerer-24938021"},
+    {"merchant":"MediaMarkt","group":"mediamarkt-saturn","scope":"product","rating":4.5,"count":1276,"observed":"2026-12-21","url":"https://www.mediamarkt.ch/de/product/_sony-wh-1000xm5-2129517.html"}
+  ],
+  "airpods-pro-3":[
+    {"merchant":"Digitec","group":"digitec-galaxus","scope":"product","rating":4.7,"count":1797,"observed":"2026-12-21","url":"https://www.digitec.ch/de/s1/product/apple-airpods-pro-3-anc-8-h-kabellos-kopfhoerer-61940134?tagIds=1383"},
+    {"merchant":"Galaxus","group":"digitec-galaxus","scope":"product","rating":4.7,"count":1792,"observed":"2026-12-21","url":"https://www.galaxus.ch/de/s1/product/apple-airpods-pro-3-anc-8-h-kabellos-kopfhoerer-61940134"}
+  ],
+  "midea-portasplit":[{"merchant":"Galaxus","group":"digitec-galaxus","scope":"product","rating":4.7,"count":218,"observed":"2026-12-21","url":"https://www.galaxus.ch/de/s2/product/midea-portasplit-42-m-12000-btuh-klimaanlage-40851329"}],
+  "galaxy-s26":[{"merchant":"Digitec","group":"digitec-galaxus","scope":"product","rating":4.8,"count":479,"observed":"2026-12-21","url":"https://www.digitec.ch/de/s1/product/samsung-galaxy-s26-256-gb-schwarz-630-sim-esim-5g-smartphone-66787200?tagIds=82"}]
+}

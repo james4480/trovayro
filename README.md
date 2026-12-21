@@ -63,3 +63,12 @@ The root homepage is a sourced research-snapshot pilot: three product families a
 The public homepage now starts with a seven-model Swiss research catalogue, category/search/sort, retailer-by-retailer listing prices, delivered-price indicators and direct source links. The secondary tool lives at `/import/`. Paste a known German product URL or select the Garmin Edge 1050 example. Exact URL matching strips tracking parameters only; it does not infer arbitrary product variants or reuse a stale previous quote.
 
 The importer has a dated research registry with three foreign product observations. Bike-Discount's standard Swiss shipping tariff is included conditionally; German free delivery does not imply Swiss delivery. Unknown prices and shipping are explicitly requested, or the user may choose an editable shipping scenario. Reference FX loads automatically where available; foreign VAT removal requires explicit user confirmation. Swiss tax/clearance is estimated, never represented as a guaranteed delivered charge. The public static website **cannot read arbitrary third-party product pages**. The optional localhost `/api/product-lookup` implementation accepts approved hostnames via `APPROVED_PRODUCT_LOOKUP_HOSTS`, only on-demand and with public structured single-offer markup, bounded responses, no redirects or query strings, and no automatic approval of a merchant. Never expose it without a production allowlist and access/rate limits. For production, secure licensed retailer/affiliate APIs and checkout shipping quotes are required.
+
+## v0.4 — Discovery-first API
+The catalogue no longer limits what the configured live search can find.
+See [Discovery API and deployment roadmap](docs/DISCOVERY.md). Four
+language routes, category routes, research-backed product pages,
+conditional-discount estimates and count-weighted review summaries are
+included. GitHub Pages is a static research fallback until the paid search
+backend is connected; the live API operates locally with server-side
+credentials. No secrets or paid API usage are enabled in the public repo.
