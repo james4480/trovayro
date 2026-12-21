@@ -1,0 +1,2 @@
+gtin,mpn,sku,name,condition,currency,price,shipping,availability,product_url,observed_at
+4006381333931,TEST-1,EXAMPLE-ONLY,"Example product, not a real offer",new,CHF,99.00,,unknown,https://merchant.example/product,2026-12-21T11:00:00Z

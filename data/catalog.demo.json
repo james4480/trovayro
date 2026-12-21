@@ -1,0 +1,338 @@
+[
+  {
+    "id": "headphones",
+    "name": "Sony WH-1000XM5",
+    "category": "Audio",
+    "spec": "Wireless · Active noise cancelling · Over-ear",
+    "icon": "🎧",
+    "pos": "0% 0%",
+    "score": 9.2,
+    "drop": 20,
+    "terms": "headphones headphone kopfhörer audio music noise cancelling anc sound wireless bluetooth sony xm5",
+    "feature": "Noise cancelling, wireless audio for commuting and travel.",
+    "tradeoff": "Compare comfort, microphone quality and battery life as well as price.",
+    "history": [
+      349,
+      329,
+      329,
+      315,
+      315,
+      309,
+      289,
+      289,
+      279,
+      279.9
+    ],
+    "offers": [
+      [
+        "Digitec",
+        279.9,
+        0,
+        true
+      ],
+      [
+        "Brack",
+        289,
+        0,
+        true
+      ],
+      [
+        "MediaMarkt",
+        285,
+        9.95,
+        true
+      ]
+    ],
+    "slug": "sony-wh-1000xm5",
+    "demo": true,
+    "region": "CH",
+    "currency": "CHF",
+    "translations": {
+      "de": {
+        "spec": "Kabellos · Aktive Geräuschunterdrückung · Over-Ear",
+        "feature": "Kopfhörer für Pendeln und Reisen mit aktiver Geräuschunterdrückung.",
+        "tradeoff": "Achte auf Tragekomfort, Mikrofonqualität und Akkulaufzeit."
+      }
+    }
+  },
+  {
+    "id": "ac",
+    "name": "Midea PortaSplit 12,000 BTU",
+    "category": "Home & living",
+    "spec": "Mobile split air conditioner · 3.5 kW",
+    "icon": "❄️",
+    "pos": "50% 0%",
+    "score": 9,
+    "drop": 16,
+    "terms": "ac air con air conditioner conditioning cooling cool quiet climate klimaanlage klima kühlen midea portasplit split portable mobile home heating summer",
+    "feature": "A mobile split design for residential cooling.",
+    "tradeoff": "Check window access, room area, sound ratings and installation limitations.",
+    "history": [
+      1249,
+      1249,
+      1199,
+      1199,
+      1229,
+      1149,
+      1149,
+      1099,
+      1099,
+      1049
+    ],
+    "offers": [
+      [
+        "Galaxus",
+        1049,
+        0,
+        true
+      ],
+      [
+        "Brack",
+        1079,
+        0,
+        true
+      ],
+      [
+        "MediaMarkt",
+        1099,
+        49.95,
+        false
+      ]
+    ],
+    "slug": "midea-portasplit-12000-btu",
+    "demo": true,
+    "region": "CH",
+    "currency": "CHF",
+    "translations": {
+      "de": {
+        "spec": "Mobiles Split-Klimagerät · 3.5 kW",
+        "feature": "Ein mobiles Split-Klimagerät zur Kühlung von Wohnräumen.",
+        "tradeoff": "Prüfe Fensterzugang, Raumgrösse, Geräuschpegel und Installationsbedingungen."
+      }
+    }
+  },
+  {
+    "id": "phone",
+    "name": "Google Pixel 10 Pro",
+    "category": "Phones",
+    "spec": "256 GB · 6.3-inch display · Unlocked",
+    "icon": "📱",
+    "pos": "100% 0%",
+    "score": 9.1,
+    "drop": 11,
+    "terms": "phone smartphone mobile handy telefon pixel google android 256gb camera unlocked",
+    "feature": "A premium unlocked Android phone with 256 GB storage.",
+    "tradeoff": "Match storage, condition and regional warranty exactly before purchasing.",
+    "history": [
+      1059,
+      1039,
+      1029,
+      1029,
+      999,
+      999,
+      979,
+      969,
+      949,
+      939
+    ],
+    "offers": [
+      [
+        "Digitec",
+        939,
+        0,
+        true
+      ],
+      [
+        "Interdiscount",
+        949,
+        0,
+        true
+      ],
+      [
+        "MediaMarkt",
+        929,
+        14.95,
+        true
+      ]
+    ],
+    "slug": "google-pixel-10-pro-256gb",
+    "demo": true,
+    "region": "CH",
+    "currency": "CHF",
+    "translations": {
+      "de": {
+        "spec": "256 GB · 6.3-Zoll-Display · Ohne SIM-Lock",
+        "feature": "Ein hochwertiges Android-Smartphone mit 256 GB Speicher.",
+        "tradeoff": "Vergleiche Speicher, Gerätezustand und regionale Garantiebedingungen."
+      }
+    }
+  },
+  {
+    "id": "laptop",
+    "name": "Lenovo Yoga Slim 7",
+    "category": "Computing",
+    "spec": "14-inch · 32 GB RAM · 1 TB SSD",
+    "icon": "💻",
+    "pos": "0% 100%",
+    "score": 8.7,
+    "drop": 6,
+    "terms": "laptop portable computer computing notebook work office lenovo yoga slim 32 gb 1 tb laptop computer tastatur",
+    "feature": "A compact laptop with 32 GB memory and a 1 TB SSD.",
+    "tradeoff": "Check CPU generation, exact keyboard layout, display panel and configuration.",
+    "history": [
+      1199,
+      1199,
+      1169,
+      1179,
+      1179,
+      1149,
+      1149,
+      1139,
+      1129,
+      1129
+    ],
+    "offers": [
+      [
+        "Digitec",
+        1129,
+        0,
+        true
+      ],
+      [
+        "Brack",
+        1159,
+        0,
+        true
+      ],
+      [
+        "Interdiscount",
+        1109,
+        29.95,
+        false
+      ]
+    ],
+    "slug": "lenovo-yoga-slim-7-32gb-1tb",
+    "demo": true,
+    "region": "CH",
+    "currency": "CHF",
+    "translations": {
+      "de": {
+        "spec": "14 Zoll · 32 GB RAM · 1 TB SSD",
+        "feature": "Ein kompaktes Notebook mit 32 GB Arbeitsspeicher und 1 TB SSD.",
+        "tradeoff": "Vergleiche Prozessorgeneration, Tastaturlayout und genaue Konfiguration."
+      }
+    }
+  },
+  {
+    "id": "coffee",
+    "name": "De’Longhi Magnifica Evo",
+    "category": "Home & living",
+    "spec": "Automatic bean-to-cup coffee machine",
+    "icon": "☕",
+    "pos": "50% 100%",
+    "score": 8.5,
+    "drop": 13,
+    "terms": "coffee espresso kaffeemaschine kaffee latte bean coffee machine delonghi magnifica evo automatic",
+    "feature": "An automatic bean-to-cup machine intended for everyday use.",
+    "tradeoff": "Consider ongoing cleaning, filter costs and the exact milk-system variant.",
+    "history": [
+      459,
+      459,
+      449,
+      429,
+      429,
+      429,
+      419,
+      409,
+      409,
+      399
+    ],
+    "offers": [
+      [
+        "Interdiscount",
+        399,
+        0,
+        true
+      ],
+      [
+        "Galaxus",
+        409.9,
+        0,
+        true
+      ],
+      [
+        "MediaMarkt",
+        389,
+        14.95,
+        true
+      ]
+    ],
+    "slug": "delonghi-magnifica-evo",
+    "demo": true,
+    "region": "CH",
+    "currency": "CHF",
+    "translations": {
+      "de": {
+        "spec": "Kaffeevollautomat für Bohnen",
+        "feature": "Ein Kaffeevollautomat für den täglichen Gebrauch.",
+        "tradeoff": "Berücksichtige Reinigungsaufwand, Filterkosten und das genaue Milchsystem."
+      }
+    }
+  },
+  {
+    "id": "robot",
+    "name": "Roborock Qrevo S",
+    "category": "Home & living",
+    "spec": "Robot vacuum & mop · Self-cleaning dock",
+    "icon": "◉",
+    "pos": "100% 100%",
+    "score": 8.9,
+    "drop": 21,
+    "terms": "robot vacuum robovac cleaning cleaner mop staubsauger saugroboter wischen roborock qrevo automatic floor",
+    "feature": "Robot vacuum and mop with an integrated docking station.",
+    "tradeoff": "Compare dock size, consumables and compatibility with your floor types.",
+    "history": [
+      699,
+      699,
+      649,
+      649,
+      629,
+      619,
+      599,
+      569,
+      559,
+      549
+    ],
+    "offers": [
+      [
+        "Galaxus",
+        549,
+        0,
+        true
+      ],
+      [
+        "Brack",
+        559,
+        0,
+        true
+      ],
+      [
+        "MediaMarkt",
+        539,
+        19.95,
+        true
+      ]
+    ],
+    "slug": "roborock-qrevo-s",
+    "demo": true,
+    "region": "CH",
+    "currency": "CHF",
+    "translations": {
+      "de": {
+        "spec": "Saug- und Wischroboter · Reinigungsstation",
+        "feature": "Saug- und Wischroboter mit integrierter Station.",
+        "tradeoff": "Vergleiche die Stationsgrösse, Verbrauchsmaterialien und Eignung für deine Bodenbeläge."
+      }
+    }
+  }
+]

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7fb">
+<title>Trovayro — Shop smarter in Switzerland</title>
+<meta name="description" content="Compare Swiss prices, understand price trends, and find the right product for your budget.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+ <div class="nav wrap">
+  <a class="brand" href="#" aria-label="Trovayro home"><span class="logo-mark"><i></i><b></b></span><span>tro<span class="brand-accent">vayro</span></span></a>
+  <nav class="nav-links" aria-label="Main navigation"><button data-nav="discover" class="nav-btn active">Discover</button><button data-nav="deals" class="nav-btn">Price drops</button><button data-nav="saved" class="nav-btn">My watchlist <span id="savedCount" class="counter">0</span></button></nav>
+  <div class="nav-right"><button class="partner-link" id="partnerOpen">For retailers</button><span class="region"><span class="flag">✚</span> Switzerland · CHF</span></div>
+ </div>
+</header>
+<main>
+ <section class="hero wrap" id="hero">
+  <div class="hero-text">
+   <div class="eyebrow"><span class="pulse"></span> THE SMARTER WAY TO SHOP</div>
+   <h1>Good finds.<br><span>Better prices.</span></h1>
+   <p>Tell us what you need. Compare Swiss shops, see the real cost and know when the price is right.</p>
+  </div>
+  <div class="search-panel">
+   <form id="searchForm" class="search-box">
+    <div class="search-field"><span class="spark">✳</span><textarea id="query" aria-label="Describe what you're looking for" rows="2" placeholder="Try “quiet portable air conditioner under CHF 1,200”"></textarea></div>
+    <div class="search-footer"><span>Describe your needs, budget or a specific product</span><button class="primary" type="submit"><span class="search-icon"></span> Find my match</button></div>
+   </form>
+   <div class="suggestions"><span>Try:</span><button data-query="Best noise cancelling headphones under CHF 300">Headphones under CHF 300</button><button data-query="Portable air conditioner under CHF 1200">Portable AC</button><button data-query="Robot vacuum under CHF 600">Robot vacuum</button></div>
+  </div>
+ </section>
+ <section class="trust-bar wrap"><div><span class="mini-icon">▤</span><strong>Total price, not teaser price</strong><span>Include delivery costs</span></div><div><span class="mini-icon">⌁</span><strong>Price history</strong><span>Know if it's a good deal</span></div><div><span class="mini-icon">♡</span><strong>Independent ranking</strong><span>Never pay to rank organically</span></div></section>
+ <div class="demo-banner wrap"><div><span class="demo-dot"></span><strong>Demo catalogue</strong> · Illustrative prices, stock and history. No live retailer feeds connected yet.</div><button id="aboutDemo">How it works</button></div>
+ <section class="catalog wrap" id="catalog">
+  <div class="catalog-header"><div><div class="section-kicker">EXPLORE THE MARKET</div><h2 id="catalogTitle">Popular picks</h2><p id="catalogSubtitle">Discover products worth keeping an eye on.</p></div><button id="clearAll" class="text-btn" hidden>Clear all filters</button></div>
+  <div id="categories" class="categories" aria-label="Product categories"></div>
+  <div id="insight" class="insight" hidden></div>
+  <div class="catalog-toolbar"><div class="results-label"><strong id="resultCount">6 products</strong><span id="resultMeta"> · sample offers</span></div><div class="toolbar-controls"><button class="filter-btn" id="filterToggle">☷ Filters <span id="filterCount"></span></button><label class="select-label">Sort by <select id="sort"><option value="recommended">Recommended</option><option value="price">Lowest delivered price</option><option value="drop">Biggest price drop</option><option value="rating">Product value score</option></select></label></div></div>
+  <div id="filterPanel" class="filter-panel" hidden><label>Maximum delivered price <div class="budget-input"><span>CHF</span><input id="budget" type="number" min="0" step="50" placeholder="Any"></div></label><label class="check"><input id="stockOnly" type="checkbox"> In stock only</label><label class="check"><input id="dealsOnly" type="checkbox"> Price dropped 10%+</label><button id="resetFilters" class="secondary">Reset</button></div>
+  <div class="product-grid" id="productGrid"></div>
+ </section>
+ <section class="value-block wrap">
+  <div class="value-copy"><div class="section-kicker">MAKE A MORE INFORMED PURCHASE</div><h2>A lower price isn't always a better deal.</h2><p>Shop by total delivered cost, availability and price trend, then compare equivalent product variants before buying.</p><button class="secondary" id="openGuide">See how we compare</button></div>
+  <div class="example-card"><div><div class="example-icon">⌁</div><strong>Price trend</strong><small>Illustrative 90-day history</small></div><div class="example-price"><strong>CHF 1,049</strong><span>−16% vs. 90 days ago</span></div><div class="chart-mini"><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-label="Illustrative descending price history"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6659ef" stop-opacity=".22"/><stop offset="1" stop-color="#6659ef" stop-opacity="0"/></linearGradient></defs><path fill="url(#fade)" d="M0 10 L45 10 45 31 103 31 103 24 154 24 154 49 228 49 228 40 272 40 272 67 330 67 330 85 400 85 V100 H0 Z"/><path fill="none" stroke="#6558f3" stroke-width="3" stroke-linejoin="round" d="M0 10 L45 10 45 31 103 31 103 24 154 24 154 49 228 49 228 40 272 40 272 67 330 67 330 85 400 85"/></svg></div><div class="chart-labels"><span>90 days ago</span><span>Today</span></div></div>
+ </section>
+</main>
+<footer class="footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="#"><span class="logo-mark"><i></i><b></b></span><span>tro<span class="brand-accent">vayro</span></span></a><p>Independent Swiss shopping intelligence.</p></div><div class="footer-links"><button id="footerGuide">Methodology</button><button id="footerPartner">Retailer partnerships</button><button id="privacyOpen">Privacy & demo data</button></div><div class="footer-end">Built for Switzerland <span class="flag">✚</span><small>Concept prototype · 2026</small></div></div></footer>
+<div id="compareTray" class="compare-tray" hidden><div><strong id="compareLabel">Compare products</strong><span id="compareNames"></span></div><div><button id="compareClear" class="text-btn">Clear</button><button id="compareOpen" class="primary">Compare</button></div></div>
+<dialog id="modal"><div id="modalContent"></div><button class="close" id="modalClose" aria-label="Close dialog">×</button></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js" defer></script>
+</body>
+</html>
