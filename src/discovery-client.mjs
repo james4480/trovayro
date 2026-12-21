@@ -8,9 +8,14 @@ export async function getDiscoveryCapabilities(endpoint,fetcher=fetch){
  try{const r=await fetcher(endpoint,{signal:AbortSignal.timeout(3000)});if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return await r.json();}catch{}
  return {enabled:false,providers:[]};
 }
-export async function liveDiscovery(endpoint,query,locale,fetcher=fetch){
- const r=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,locale}),signal:AbortSignal.timeout(55000)});
- if(!r.ok)throw Error('Search unavailable');
+export async function unlockBeta(endpoint,token,fetcher=fetch){
+ const r=await fetcher(new URL('search/access',new URL('.',endpoint)),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(7000)});
+ if(!r.ok)throw Error(r.status===401?'Invalid beta access code.':'Private beta unavailable.');
+ return r.json();
+}
+export async function liveDiscovery(endpoint,query,locale,fetcher=fetch,token=null){
+ const r=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({query,locale}),signal:AbortSignal.timeout(65000)});
+ if(!r.ok){const e=Error(r.status===401?'Beta access required.':r.status===429?'Beta limit reached or search busy.':'Search unavailable.');e.status=r.status;throw e;}
  const data=await r.json();
  if(data.mode!=='dynamic-discovery'||!Array.isArray(data.products))throw Error('Invalid search response');
  return data;

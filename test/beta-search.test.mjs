@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {betaAccess,betaCapabilities,betaSearch,estimatedMicros,BETA_MODEL} from '../src/beta-search.mjs';
+import {unlockBeta,liveDiscovery} from '../src/discovery-client.mjs';
+const sqlite=await import('node:sqlite').catch(()=>null);
+const token='tvb_test_only_abcdefghijklmnopqrstuvwxyz',header='Bearer '+token,fakeKey='fixture-only-not-a-real-openai-key';
+const fixed=Date.parse('2026-12-21T10:00:00Z');
+async function fixture(){
+ const db=new sqlite.DatabaseSync(':memory:');
+ db.exec(await fs.readFile(new URL('../db/002-search-beta.sql',import.meta.url),'utf8'));
+ const adapter={prepare(sql){const s=db.prepare(sql);const wrap=(params=[])=>({async all(){return {results:s.all(...params)}},async run(){return s.run(...params)}});return {...wrap(),bind(...params){return wrap(params)}}}};
+ return {db,env:{CATALOGUE:adapter,OPENAI_API_KEY:fakeKey,TROVAYRO_BETA_TOKEN:token}};
+}
+const fixtureURL='https://fixture-retailer.example.org/pixel';
+const reply={status:'completed',usage:{input_tokens:10000,output_tokens:2000},output:[{type:'web_search_call',status:'completed'},{type:'message',content:[{type:'output_text',text:JSON.stringify({products:[{name:'Fixture Pixel',variant:'Black 128 GB',offers:[{merchant:'Fixture',title:'Fixture Pixel',url:fixtureURL,price:500,currency:'CHF',condition:'new',shipping:null}]}]}),annotations:[{type:'url_citation',url:fixtureURL}]}]}]};
+function mock(){let calls=0;return {get calls(){return calls},fetcher:async(url,opts)=>{calls++;assert.equal(url,'https://api.openai.com/v1/responses');assert.equal(opts.headers.Authorization,'Bearer '+fakeKey);const body=JSON.parse(opts.body);assert.equal(body.model,BETA_MODEL);assert.equal(body.store,false);assert.equal(body.max_tool_calls,4);assert.equal(body.max_output_tokens,7000);return new Response(JSON.stringify(reply),{headers:{'Content-Type':'application/json'}})}};}
+test('fail closed with missing credentials, missing database, invalid beta token or paused control',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture(),m=mock();
+ assert.equal((await betaCapabilities({})).enabled,false);
+ assert.equal((await betaCapabilities({...env,OPENAI_API_KEY:undefined})).enabled,false);
+ assert.equal((await betaCapabilities(env)).enabled,true);
+ await assert.rejects(betaSearch(env,null,{query:'Pixel'},{fetcher:m.fetcher}),{status:401});
+ await assert.rejects(betaSearch(env,'Bearer tvb_wrong_wrong_wrong_wrong_wrong',{query:'Pixel'},{fetcher:m.fetcher}),{status:401});
+ assert.equal((await betaAccess(env,header,()=>fixed)).remaining,100);
+ db.prepare("UPDATE search_beta_budget SET enabled=0 WHERE id='pilot'").run();
+ await assert.rejects(betaSearch(env,header,{query:'Pixel'},{fetcher:m.fetcher}),{status:503});
+ assert.equal(m.calls,0);db.close();
+});
+test('authenticated live search reserves one call, caches without raw query, records usage, never exposes keys',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture(),m=mock(),opts={fetcher:m.fetcher,clock:()=>fixed};
+ const r=await betaSearch(env,header,{query:'Google Pixel 10 Black',locale:'en'},opts);
+ assert.equal(r.products.length,1);assert.equal(r.cached,false);assert.equal(m.calls,1);
+ const h=await betaSearch(env,header,{query:'GOOGLE  PIXEL 10 BLACK',locale:'en'},opts);
+ assert.equal(h.cached,true);assert.equal(m.calls,1);
+ const cache=db.prepare('SELECT * FROM search_beta_cache').get();assert.equal(cache.cache_key.length,64);assert.ok(!cache.payload.includes('Google Pixel 10 Black'));assert.ok(!cache.payload.includes(fakeKey));assert.ok(!cache.payload.includes(token));
+ assert.equal((await betaAccess(env,header,()=>fixed)).remaining,99);
+ const usage=db.prepare('SELECT * FROM search_beta_usage').get();assert.equal(usage.status,'success');assert.equal(usage.est_usd_micros,12000);
+ assert.equal((await betaAccess(env,header,()=>fixed)).dailyRemaining,9);
+ await assert.rejects(betaSearch(env,'Bearer wrong',{query:'Google Pixel 10 Black'},opts),{status:401});
+ db.close();
+});
+test('atomic lease rejects concurrent uncached calls and provider failures consume quota',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture();let release,started;const entered=new Promise(r=>started=r),hold=new Promise(r=>release=r);let calls=0;
+ const fetcher=async()=>{calls++;started();await hold;return new Response(JSON.stringify(reply));};
+ const pending=betaSearch(env,header,{query:'Pixel one'},{clock:()=>fixed,fetcher});await entered;
+ await assert.rejects(betaSearch(env,header,{query:'Pixel two'},{clock:()=>fixed,fetcher}),{status:429});
+ release();await pending;assert.equal(calls,1);
+ await assert.rejects(betaSearch(env,header,{query:'new query'},{clock:()=>fixed,fetcher:async()=>new Response('failure',{status:500})}),{status:502});
+ assert.equal((await betaAccess(env,header,()=>fixed)).remaining,98);
+ assert.equal(db.prepare("SELECT count(*) AS n FROM search_beta_usage WHERE status='failed'").get().n,1);db.close();
+});
+test('daily and non-renewing hard request caps cannot be bypassed by clock changes',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture(),m=mock();
+ db.prepare("UPDATE search_beta_budget SET max_calls=2,max_daily=1 WHERE id='pilot'").run();
+ await betaSearch(env,header,{query:'Pixel A'},{clock:()=>fixed,fetcher:m.fetcher});
+ await assert.rejects(betaSearch(env,header,{query:'Pixel B'},{clock:()=>fixed,fetcher:m.fetcher}),{status:429});
+ await betaSearch(env,header,{query:'Pixel B'},{clock:()=>fixed+86400000,fetcher:m.fetcher});
+ await assert.rejects(betaSearch(env,header,{query:'Pixel C'},{clock:()=>fixed+40*86400000,fetcher:m.fetcher}),{status:429});
+ assert.equal(m.calls,2);db.close();
+});
+test('cache expiry triggers provider reservation; missing usage has conservative estimate',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture(),m=mock();
+ await betaSearch(env,header,{query:'Pixel A'},{clock:()=>fixed,fetcher:m.fetcher});
+ await betaSearch(env,header,{query:'Pixel A'},{clock:()=>fixed+16*60000,fetcher:m.fetcher});
+ assert.equal(m.calls,2);assert.equal(estimatedMicros(null),200000);assert.equal(estimatedMicros({inputTokens:10000,outputTokens:2000,webCalls:1}),12000);db.close();
+});
+test('browser beta client uses authorization header only, never URL or JSON body',async()=>{
+ const endpoint=new URL('https://api.example.org/api/search');
+ await unlockBeta(endpoint,token,async(u,opt)=>{assert.equal(u.href,'https://api.example.org/api/search/access');assert.equal(opt.headers.Authorization,header);assert.equal(opt.body,'{}');return new Response('{"ok":true}');});
+ await liveDiscovery(endpoint,'Pixel','en',async(u,opt)=>{assert.equal(u.href,endpoint.href);assert.equal(opt.headers.Authorization,header);assert.deepEqual(JSON.parse(opt.body),{query:'Pixel',locale:'en'});return new Response('{"mode":"dynamic-discovery","products":[]}');},token);
+});

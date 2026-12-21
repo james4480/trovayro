@@ -1,0 +1,74 @@
+# v0.7 – private OpenAI search-first beta
+
+## Activation (owner enters secrets directly; never GitHub or chat)
+1. Create a dedicated Trovayro project in the OpenAI API platform:
+   https://platform.openai.com/settings/organization/projects
+2. In that project's Limits, enable **Enforce a hard limit** and set a USD
+   monthly project ceiling of $25 for the first trial (below the approved
+   CHF 50 monthly target; review conversion, taxes, other fees and account
+   usage). Set budget alerts, restrict model usage to gpt-6-luna where possible,
+   and verify billing or credits. Do not enable open-ended automatic recharge.
+   The API provider's tracked hard limit is an additional safeguard, not a
+   guarantee of exact CHF invoice amounts. See
+   https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform.
+3. Create a project-specific API key or authorized project service account
+   credential in https://platform.openai.com/api-keys. Use least necessary
+   permissions for the Responses API. Never share the key in messages,
+   place it in GitHub, or enter it on Trovayro's website.
+4. Cloudflare dashboard → Workers & Pages → trovayro-api → Settings →
+   Variables and Secrets → Add → Secret. Create OPENAI_API_KEY with the
+   project key, and TROVAYRO_BETA_TOKEN with a separate high-entropy
+   access code (prefix tvb_ then at least 24, preferably 48 random letters,
+   digits or underscore/hyphen). Generate and retain the access code in
+   your password manager. Deploy/save both secrets. The owner alone holds
+   them; never use the API key as the beta code.
+5. GET https://trovayro-api.jamesgilbert4480.workers.dev/api/search
+   should show enabled:true, mode:private-beta and requiresBetaToken:true.
+   Reload https://james4480.github.io/trovayro/ and unlock with the private
+   beta code. Then search Google Pixel 10 Black, Android phone, and
+   headphones under CHF 250. Unlocking checks the token but does not use
+   the provider. Each new uncached search consumes a pilot unit.
+
+## Limits and architecture
+- OpenAI model **gpt-6-luna**, hosted Responses web search, four tool calls
+  and 7,000 generated tokens maximum per request; low reasoning effort,
+  medium search context and a 55-second timeout. Source citations required.
+  The model and actual coverage/quality/latency must be evaluated by live
+  tests; fixture tests do not represent real search results.
+- 100 uncached requests across a non-renewing pilot, 10 per UTC day, one
+  active provider request at a time, 15-minute private cache. Reserve quota
+  atomically in D1 before any provider call. Failures consume a unit; no
+  automatic provider retry or automatic quota rollover. Cache hits after
+  authentication do not consume units. No public paid search.
+- A conservative local estimated cost stop at USD 20 measured through
+  returned token/tool usage (not exact provider billing). If usage missing,
+  record $0.20 estimate. Search tool fees currently $0.01 per call plus
+  model token rates (Luna: $0.10/million standard input,
+  $0.50/million output), see official docs. Actual costs can vary with
+  context and billing; set the provider hard project limit separately.
+- Credentials are Worker secrets; the browser sends only the beta access
+  code in an Authorization header and keeps it in memory until lock/reload;
+  do not include personal data in shopping queries. The provider receives
+  the query and Swiss country context. Raw queries are not written to D1;
+  hashed keys and source-backed result payloads are cached. Cache is served
+  only before expiry and expired payloads are removed on the next uncached
+  attempt (not a timed deletion guarantee). The aggregate usage table
+  tracks request ID, UTC time, outcome, usage counts and estimated USD,
+  not token or API key. No review text is copied.
+- Operator can pause immediately by setting enabled=0 for the pilot row
+  in search_beta_budget, or removing either secret. Do not reset counters
+  without reviewing approved spend and actual provider usage.
+- Cloudflare metadata uses keep_bindings: ["secret_text"] on subsequent
+  uploads; inspect bindings by name/type only and do not print values.
+  No secrets or plan upgrades are provisioned during code deployment.
+- Public site keeps saved observations available without beta unlocking;
+  import calculator, affiliate attribution and permanent indexing unchanged.
+  Arbitrary foreign URL analysis remains disabled on the public backend.
+
+## Validation and release
+Setup migration is db/002-search-beta.sql; the insertion is idempotent and
+does not overwrite any existing quota. Unit and integration tests exercise
+SQLite lease concurrency, authentication, cache, hard count caps, failure
+accounting, payload limits and UI request headers with synthetic data.
+The Worker is deployed with no provider key or beta token by default.
+No genuine provider call is made until owner adds both and submits a search.

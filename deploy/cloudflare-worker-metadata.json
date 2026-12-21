@@ -1,17 +1,35 @@
 {
   "main_module": "worker.mjs",
   "compatibility_date": "2026-12-21",
-  "compatibility_flags": ["nodejs_compat"],
-  "bindings": [{"type":"d1","name":"CATALOGUE","database_id":"3ba1948f-0292-4e5a-9159-213cb0c600e4"}],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "bindings": [
+    {
+      "type": "d1",
+      "name": "CATALOGUE",
+      "database_id": "3ba1948f-0292-4e5a-9159-213cb0c600e4"
+    }
+  ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.05,
-    "logs": {"enabled": true, "invocation_logs": true, "head_sampling_rate": 0.05},
-    "traces": {"enabled": true, "head_sampling_rate": 0.01},
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 0.05
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    },
     "redact_query_string": true
   },
   "annotations": {
-    "workers/message": "Search-first comparison format; saved review summaries and credential-free calculation API; no external search or paid provider enabled",
-    "workers/tag": "v0.6.0"
-  }
+    "workers/message": "Private capped search beta; activation requires separate server secrets; no secrets in deployment metadata",
+    "workers/tag": "v0.7.0"
+  },
+  "keep_bindings": [
+    "secret_text"
+  ]
 }

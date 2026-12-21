@@ -5,3 +5,5 @@
 .category-pages a[aria-current=page]{background:var(--green);color:white;border-color:var(--green)}.catalog-toolbar .category-pages{margin:0}
 
 .rating-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#53675b;font-size:13px;margin:2px 0 15px;min-height:22px}.rating-row strong{color:var(--ink);font-size:15px}.rating-star{color:#a97717;font-size:17px}.rating-missing{color:var(--muted);font-size:12px}.review-sources{padding-left:18px;margin:8px 0 12px;color:var(--muted)}.review-sources li{margin:4px 0;overflow-wrap:anywhere}.review-sources a{color:var(--green);text-decoration:underline}
+
+.beta-panel{padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:#fff;margin:0 0 12px}.beta-form{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.beta-form label{font-size:13px;font-weight:700}.beta-form input{padding:8px 10px;border:1px solid #ccd9cd;border-radius:6px;min-width:180px;max-width:100%}.beta-panel p{margin:5px 0 0}

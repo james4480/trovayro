@@ -86,3 +86,10 @@ source-backed, count-weighted review summary as saved observations.
 The hosted prototype still uses explicitly labelled saved observations
 because open-web search credentials and production budgets are not enabled.
 See [search architecture](docs/DISCOVERY.md).
+
+## v0.7 — controlled private live search beta
+The hosted API contains a guarded OpenAI web-search route, short-lived
+cache, audit/usage tracking, atomic one-at-a-time reservation, 100-call
+non-renewing trial and 10-call daily cap. The owner must configure project
+spend controls and two separate Worker secrets before the private beta
+can call OpenAI. See [activation and budget controls](docs/LIVE_BETA.md).

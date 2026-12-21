@@ -2,6 +2,23 @@ export const locales=['en','de','fr','it'];
 // English UI source phrase -> German, French, Italian. Evidence from retailers
 // is deliberately retained in its original language.
 const entries={
+ 'Private beta access code':['Privater Beta-Zugangscode','Code d’accès bêta privée','Codice di accesso beta privata'],
+ 'Enter your beta code':['Beta-Code eingeben','Saisissez votre code bêta','Inserisci il codice beta'],
+ 'Unlock live search':['Live-Suche freischalten','Débloquer la recherche en direct','Sblocca la ricerca in tempo reale'],
+ 'Lock live search':['Live-Suche sperren','Verrouiller la recherche en direct','Blocca la ricerca in tempo reale'],
+ 'Only enter your Trovayro beta code, never an OpenAI API key. Queries are sent to OpenAI after unlocking. Do not include personal data.':['Nur deinen Trovayro-Beta-Code eingeben, niemals einen OpenAI-API-Schlüssel. Nach Freischaltung werden Anfragen an OpenAI gesendet. Keine persönlichen Daten eingeben.','Saisissez uniquement votre code bêta Trovayro, jamais une clé API OpenAI. Après déblocage, les requêtes sont envoyées à OpenAI. N’incluez aucune donnée personnelle.','Inserisci solo il codice beta Trovayro, mai una chiave API OpenAI. Dopo lo sblocco, le richieste vengono inviate a OpenAI. Non includere dati personali.'],
+ 'Private beta locked. Showing saved price and review observations.':['Private Beta gesperrt. Gespeicherte Preise und Bewertungen werden angezeigt.','Bêta privée verrouillée. Affichage des prix et avis enregistrés.','Beta privata bloccata. Visualizzazione di prezzi e recensioni salvati.'],
+ 'Private beta unlocked':['Private Beta freigeschaltet','Bêta privée déverrouillée','Beta privata sbloccata'],
+ 'Private beta locked.':['Private Beta gesperrt.','Bêta privée verrouillée.','Beta privata bloccata.'],
+ 'searches left in the pilot':['verbleibende Suchen im Pilot','recherches restantes pour le pilote','ricerche rimanenti nel pilota'],
+ 'new searches available today':['neue Suchen heute verfügbar','nouvelles recherches disponibles aujourd’hui','nuove ricerche disponibili oggi'],
+ 'Queries are sent to OpenAI. Do not include personal data.':['Anfragen werden an OpenAI gesendet. Keine persönlichen Daten eingeben.','Les requêtes sont envoyées à OpenAI. N’incluez aucune donnée personnelle.','Le richieste vengono inviate a OpenAI. Non includere dati personali.'],
+ 'Live discovery enabled. Searches are sent to external providers.':['Live-Suche aktiviert. Anfragen werden an externe Anbieter gesendet.','Recherche en direct activée. Les requêtes sont transmises à des fournisseurs externes.','Ricerca in tempo reale attiva. Le richieste vengono inviate a fornitori esterni.'],
+ 'Beta search limit reached or another search is running. Showing saved observations.':['Beta-Limit erreicht oder Suche läuft bereits. Gespeicherte Beobachtungen werden angezeigt.','Limite bêta atteinte ou recherche en cours. Affichage des observations enregistrées.','Limite beta raggiunto o ricerca in corso. Visualizzazione delle osservazioni salvate.'],
+ 'Live search unavailable. Showing saved observations.':['Live-Suche nicht verfügbar. Gespeicherte Beobachtungen werden angezeigt.','Recherche en direct indisponible. Affichage des observations enregistrées.','Ricerca in tempo reale non disponibile. Visualizzazione delle osservazioni salvate.'],
+ 'Invalid beta access code.':['Ungültiger Beta-Zugangscode.','Code d’accès bêta invalide.','Codice di accesso beta non valido.'],
+ 'Private beta unavailable.':['Private Beta nicht verfügbar.','Bêta privée indisponible.','Beta privata non disponibile.'],
+
  'Search Google Pixel 10 Black, Android phone, headphones…':['Suche Google Pixel 10 Schwarz, Android-Handy, Kopfhörer…','Rechercher Google Pixel 10 noir, téléphone Android, casque…','Cerca Google Pixel 10 nero, telefono Android, cuffie…'],
  'Android phone':['Android-Handy','Téléphone Android','Telefono Android'],
  'Item price: low to high':['Artikelpreis aufsteigend','Prix article croissant','Prezzo articolo crescente'],
