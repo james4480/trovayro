@@ -5,7 +5,7 @@ import {getCatalogue,getProduct,catalogueStatus} from './catalogue-api.mjs';
 import {calculateLandedCost} from './landed-cost.mjs';
 import {betaCapabilities,betaAccess,betaSearch} from './beta-search.mjs';
 
-export const API_VERSION='0.7.1';
+export const API_VERSION='0.7.2';
 const siteOrigin='https://james4480.github.io';
 const allowedOrigins=new Set([siteOrigin]);
 const maximumBody=32768;
@@ -63,6 +63,8 @@ export async function handleRequest(request,env={}){
  }
  try{
   const route=url.pathname;
+  // Cloudflare sets this header at the edge. Ignore caller-provided X-Forwarded-For.
+  const clientId=request.headers.get('CF-Connecting-IP')||'unknown';
   if(request.method==='GET'){
    if(route==='/'||route==='/api/health'){const c=await betaCapabilities(env);return response({status:'ok',service:'Trovayro API',version:API_VERSION,mode:c.mode,liveDiscovery:c.enabled,catalogue:!!env.CATALOGUE,availableCalculations:paths,site:siteOrigin+'/trovayro/'},200,origin);}
    if(route==='/api/search')return response({...await betaCapabilities(env),catalogue:!!env.CATALOGUE},200,origin);
@@ -75,10 +77,10 @@ export async function handleRequest(request,env={}){
    return response({error:'Route not found.'},404,origin);
   }
   if(request.method!=='POST')return response({error:'Method not allowed.'},405,origin,{Allow:'GET, POST, OPTIONS'});
-  if(route==='/api/search/access')return response(await betaAccess(env,request.headers.get('authorization')),200,origin);
+  if(route==='/api/search/access')return response(await betaAccess(env,request.headers.get('authorization'),Date.now,clientId),200,origin);
   if(route==='/api/search'){
    const input=await readJSON(request);
-   return response(await betaSearch(env,request.headers.get('authorization'),input),200,origin);
+   return response(await betaSearch(env,request.headers.get('authorization'),input,{clientId}),200,origin);
   }
   if(['/api/product-lookup','/api/assistant'].includes(route))return response({error:'Live product URL lookup is disabled. No external provider was called.',mode:'credential-free'},503,origin);
   if(route==='/api/catalog/search'){

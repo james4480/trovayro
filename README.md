@@ -100,3 +100,11 @@ and estimated usage even before the provider key is available. The site
 distinguishes saved observations from sourced web search evidence. No
 provider call or trial quota is consumed by checking readiness; true
 provider functionality must still be validated with a bounded live search.
+
+
+## v0.7.2 — accessible beta authentication
+Passwords may use 12–132 printable ASCII characters without spaces, without
+a forced prefix. Persistent 15-minute per-client and global attempt limits
+are shared by authenticated access and discovery. Existing secrets and the
+100-total/10-daily budget remain unchanged. Apply db/003-beta-auth-limits.sql
+before deploying. No public paid search is enabled.

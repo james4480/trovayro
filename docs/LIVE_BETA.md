@@ -18,8 +18,8 @@
 4. Cloudflare dashboard → Workers & Pages → trovayro-api → Settings →
    Variables and Secrets → Add → Secret. Create OPENAI_API_KEY with the
    project key, and TROVAYRO_BETA_TOKEN with a separate high-entropy
-   access code (prefix tvb_ then at least 24, preferably 48 random letters,
-   digits or underscore/hyphen). Generate and retain the access code in
+   access password (12–132 printable ASCII characters without spaces;
+   preferably 16+ random characters). The previous tvb_ prefix is optional. Generate and retain the access code in
    your password manager. Deploy/save both secrets. The owner alone holds
    them; never use the API key as the beta code.
 5. GET https://trovayro-api.jamesgilbert4480.workers.dev/api/search
@@ -66,7 +66,7 @@
   Arbitrary foreign URL analysis remains disabled on the public backend.
 
 ## Validation and release
-Setup migration is db/002-search-beta.sql; the insertion is idempotent and
+Setup migrations are db/002-search-beta.sql and db/003-beta-auth-limits.sql; the insertion is idempotent and
 does not overwrite any existing quota. Unit and integration tests exercise
 SQLite lease concurrency, authentication, cache, hard count caps, failure
 accounting, payload limits and UI request headers with synthetic data.
@@ -89,3 +89,31 @@ The quota display is refreshed after each attempted search. Cached results
 remain available within their existing TTL when fresh search quotas are
 exhausted. No new subscription, provider request, budget reset, or schema
 migration is required to publish this release.
+
+
+## v0.7.2 — simpler private beta passwords
+The former mandatory prefix and 28-character total minimum are removed.
+Use a unique password of 12–132 printable ASCII characters without spaces.
+Punctuation is accepted, including the characters rejected by the old
+pattern. Prefer a longer randomly generated password; the minimum is not a
+strength guarantee. Existing passwords still work. The operator changes
+only the Worker secret TROVAYRO_BETA_TOKEN, not the OpenAI key.
+
+Authentication limits are persistent across Worker isolates and shared by
+access and search: at most five failed/in-flight checks per client IP in a
+15-minute window, and at most 100 globally. The attempt is reserved
+atomically before comparing credentials; successful checks release their
+individual reservations and do not clear failures. A flood of distributed
+guesses may temporarily lock out legitimate operators; this is a deliberate
+fail-closed beta safeguard, not a production-grade identity system. Expired
+counters are pruned opportunistically on the next check. No raw IP, password,
+guesses or provider key are placed in these tables. Client IP pseudonyms use
+an independent random database key, not a password-derived verifier.
+Migration 003 is idempotent; apply before deploying 0.7.2. No changes to
+the existing pilot budget table or usage counters. Missing limiter storage
+causes beta authentication to fail closed.
+
+The browser transports an encoded password in the HTTPS Authorization
+header only, never in a URL, body or local storage. This is encoding, not
+encryption; HTTPS and Worker secret storage provide transport and storage
+protection. Legacy Bearer clients remain accepted.

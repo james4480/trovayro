@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {betaAccess,betaCapabilities,betaSearch,estimatedMicros,BETA_MODEL} from '../src/beta-search.mjs';
+import {betaAccess,betaCapabilities,betaSearch,estimatedMicros,BETA_MODEL,validBetaPassword,AUTH_WINDOW,AUTH_CLIENT_MAX,AUTH_GLOBAL_MAX} from '../src/beta-search.mjs';
 import {handleRequest} from '../src/worker.mjs';
-import {unlockBeta,liveDiscovery} from '../src/discovery-client.mjs';
+import {unlockBeta,liveDiscovery,betaAuthorization} from '../src/discovery-client.mjs';
 const sqlite=await import('node:sqlite').catch(()=>null);
 const token='tvb_test_only_abcdefghijklmnopqrstuvwxyz',header='Bearer '+token,fakeKey='fixture-only-not-a-real-openai-key';
 const fixed=Date.parse('2026-12-21T10:00:00Z');
 async function fixture(){
  const db=new sqlite.DatabaseSync(':memory:');
  db.exec(await fs.readFile(new URL('../db/002-search-beta.sql',import.meta.url),'utf8'));
+ db.exec(await fs.readFile(new URL('../db/003-beta-auth-limits.sql',import.meta.url),'utf8'));
  const adapter={prepare(sql){const s=db.prepare(sql);const wrap=(params=[])=>({async all(){return {results:s.all(...params)}},async run(){return s.run(...params)}});return {...wrap(),bind(...params){return wrap(params)}}}};
  return {db,env:{CATALOGUE:adapter,OPENAI_API_KEY:fakeKey,TROVAYRO_BETA_TOKEN:token}};
 }
@@ -68,8 +69,8 @@ test('cache expiry triggers provider reservation; missing usage has conservative
 });
 test('browser beta client uses authorization header only, never URL or JSON body',async()=>{
  const endpoint=new URL('https://api.example.org/api/search');
- await unlockBeta(endpoint,token,async(u,opt)=>{assert.equal(u.href,'https://api.example.org/api/search/access');assert.equal(opt.headers.Authorization,header);assert.equal(opt.body,'{}');return new Response('{"ok":true}');});
- await liveDiscovery(endpoint,'Pixel','en',async(u,opt)=>{assert.equal(u.href,endpoint.href);assert.equal(opt.headers.Authorization,header);assert.deepEqual(JSON.parse(opt.body),{query:'Pixel',locale:'en'});return new Response('{"mode":"dynamic-discovery","products":[]}');},token);
+ await unlockBeta(endpoint,token,async(u,opt)=>{assert.equal(u.href,'https://api.example.org/api/search/access');assert.equal(opt.headers.Authorization,betaAuthorization(token));assert.equal(opt.body,'{}');return new Response('{"ok":true}');});
+ await liveDiscovery(endpoint,'Pixel','en',async(u,opt)=>{assert.equal(u.href,endpoint.href);assert.equal(opt.headers.Authorization,betaAuthorization(token));assert.deepEqual(JSON.parse(opt.body),{query:'Pixel',locale:'en'});return new Response('{"mode":"dynamic-discovery","products":[]}');},token);
 });
 
 
@@ -83,7 +84,7 @@ test('authenticated readiness exposes missing provider, absent DB and pause with
  assert.equal(r.ok,true);assert.equal(r.ready,false);assert.equal(r.reason,'provider-not-configured');
  assert.equal(r.remaining,100);assert.equal(r.estimatedLimitUSD,20);
  assert.ok(!JSON.stringify(r).includes(token));assert.ok(!JSON.stringify(r).includes(fakeKey));
- assert.equal((await betaAccess({...env,CATALOGUE:null},header)).reason,'catalogue-unavailable');
+ await assert.rejects(betaAccess({...env,CATALOGUE:null},header),{status:503});
  assert.equal((await betaAccess(env,header)).ready,true);
  db.prepare("UPDATE search_beta_budget SET enabled=0 WHERE id='pilot'").run();
  assert.equal((await betaAccess(env,header)).reason,'pilot-paused');
@@ -107,4 +108,62 @@ test('readiness accurately displays exhausted spending and search quota without 
  const r=await betaAccess(env,header,()=>fixed);
  assert.equal(r.ready,true);assert.equal(r.remaining,0);assert.equal(r.dailyRemaining,0);assert.equal(r.estimatedLimitReached,true);
  assert.equal(r.estimatedUSD,20);db.close();
+});
+
+test('new password accepts 12 printable characters, punctuation and legacy tokens; rejects short or whitespace credentials',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture();
+ // Synthetic fixture, not a real credential.
+ const simple='FixtureA?&12';
+ assert.equal(simple.length,12);
+ assert.equal(validBetaPassword(simple),true);
+ assert.equal(validBetaPassword(token),true);
+ for(const p of ['short','    password','password 1234','12345678901','password\r\n12345'])assert.equal(validBetaPassword(p),false);
+ const changed={...env,TROVAYRO_BETA_TOKEN:simple};
+ assert.equal((await betaCapabilities(changed)).enabled,true);
+ const auth=betaAuthorization(simple);
+ assert.ok(!auth.includes(simple));
+ assert.equal((await betaAccess(changed,auth,()=>fixed,'192.0.2.1')).ready,true);
+ await assert.rejects(betaAccess(changed,header,()=>fixed,'192.0.2.1'),{status:401});
+ const m=mock();
+ assert.equal((await betaSearch(changed,auth,{query:'Fixture Pixel'},{clock:()=>fixed,clientId:'192.0.2.1',fetcher:m.fetcher})).products.length,1);
+ assert.equal(m.calls,1);db.close();
+});
+test('five concurrent failed attempts lock the client across access and search, even for a correct password, then expire',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture(),m=mock(),clientId='192.0.2.2';
+ const checks=await Promise.allSettled(Array.from({length:AUTH_CLIENT_MAX+1},()=>betaAccess(env,'Bearer incorrect1234',()=>fixed,clientId)));
+ assert.equal(checks.filter(x=>x.reason?.status===401).length,AUTH_CLIENT_MAX);
+ assert.equal(checks.filter(x=>x.reason?.status===429).length,1);
+ await assert.rejects(betaSearch(env,header,{query:'fixture'},{clock:()=>fixed,clientId,fetcher:m.fetcher}),{status:429});
+ assert.equal(m.calls,0);
+ assert.equal((await betaAccess(env,header,()=>fixed,'192.0.2.3')).ready,true);
+ assert.equal((await betaAccess(env,header,()=>fixed+AUTH_WINDOW,clientId)).ready,true);
+ assert.equal(db.prepare("SELECT used FROM search_beta_budget WHERE id='pilot'").get().used,0);
+ assert.ok(!JSON.stringify(db.prepare('SELECT * FROM search_beta_auth_limits').all()).includes(clientId));
+ db.close();
+});
+test('successful checks do not clear failures or consume attempt allowance; distributed guesses hit global limit',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture(),ip='192.0.2.4';
+ await assert.rejects(betaAccess(env,'Bearer wrong',()=>fixed,ip),{status:401});
+ for(let i=0;i<20;i++)assert.equal((await betaAccess(env,header,()=>fixed,ip)).ready,true);
+ assert.equal(db.prepare("SELECT attempts FROM search_beta_auth_limits WHERE bucket='global'").get().attempts,1);
+ for(let i=1;i<AUTH_GLOBAL_MAX;i++)await assert.rejects(betaAccess(env,'Bearer wrong',()=>fixed,'fixture-client-'+i),{status:401});
+ await assert.rejects(betaAccess(env,header,()=>fixed,'another-client'),{status:429});
+ assert.equal((await betaAccess(env,header,()=>fixed+AUTH_WINDOW,'another-client')).ready,true);
+ assert.equal(db.prepare("SELECT used FROM search_beta_budget WHERE id='pilot'").get().used,0);db.close();
+});
+test('missing rate-limit migration fails closed for both access and search',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture(),m=mock();db.exec('DROP TABLE search_beta_auth_limits');
+ assert.equal((await betaCapabilities(env)).enabled,false);
+ await assert.rejects(betaAccess(env,header,()=>fixed),{status:503});
+ await assert.rejects(betaSearch(env,header,{query:'fixture'},{clock:()=>fixed,fetcher:m.fetcher}),{status:503});
+ assert.equal(m.calls,0);db.close();
+});
+test('worker shares the same client lockout across routes and ignores forwarded-for changes',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture();
+ const send=(path,authorization,forwarded='203.0.113.1')=>handleRequest(new Request('https://worker.example'+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:authorization,'CF-Connecting-IP':'192.0.2.9','X-Forwarded-For':forwarded},body:JSON.stringify({query:'fixture'})}),env);
+ for(let i=0;i<AUTH_CLIENT_MAX;i++) assert.equal((await send('/api/search/access','Bearer wrong','203.0.113.'+i)).status,401);
+ assert.equal((await send('/api/search',header)).status,429);
+ assert.equal((await send('/api/search/access',header)).status,429);
+ assert.equal(db.prepare("SELECT used FROM search_beta_budget WHERE id='pilot'").get().used,0);
+ db.close();
 });

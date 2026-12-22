@@ -2,6 +2,10 @@ export const locales=['en','de','fr','it'];
 // English UI source phrase -> German, French, Italian. Evidence from retailers
 // is deliberately retained in its original language.
 const entries={
+ '12+ character password':['Passwort ab 12 Zeichen','Mot de passe de 12 caractères ou plus','Password di almeno 12 caratteri'],
+ 'Use a password of 12–132 characters without spaces.':['Passwort mit 12–132 Zeichen ohne Leerzeichen verwenden.','Utilisez un mot de passe de 12 à 132 caractères sans espaces.','Usa una password da 12 a 132 caratteri senza spazi.'],
+ 'Use a private password of 12–132 characters without spaces. Never enter an OpenAI API key.':['Privates Passwort mit 12–132 Zeichen ohne Leerzeichen verwenden. Niemals einen OpenAI-API-Schlüssel eingeben.','Utilisez un mot de passe privé de 12 à 132 caractères sans espaces. Ne saisissez jamais une clé API OpenAI.','Usa una password privata da 12 a 132 caratteri senza spazi. Non inserire mai una chiave API OpenAI.'],
+ 'Too many beta access attempts. Wait 15 minutes before trying again.':['Zu viele Beta-Zugangsversuche. Warte 15 Minuten vor dem nächsten Versuch.','Trop de tentatives d’accès bêta. Attendez 15 minutes avant de réessayer.','Troppi tentativi di accesso beta. Attendi 15 minuti prima di riprovare.'],
  'Refresh beta status':['Beta-Status aktualisieren','Actualiser le statut bêta','Aggiorna stato beta'],
  'Saved price observations':['Gespeicherte Preisbeobachtungen','Prix observés enregistrés','Prezzi osservati salvati'],
  'Web search evidence':['Quellen aus der Web-Suche','Sources de recherche web','Fonti della ricerca web'],
