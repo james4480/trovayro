@@ -108,3 +108,9 @@ a forced prefix. Persistent 15-minute per-client and global attempt limits
 are shared by authenticated access and discovery. Existing secrets and the
 100-total/10-daily budget remain unchanged. Apply db/003-beta-auth-limits.sql
 before deploying. No public paid search is enabled.
+
+## v0.7.3 — private connection diagnostics
+The authenticated operator can check OpenAI model access without a generation
+or web-search call, and search failures now distinguish provider authentication,
+permissions, quota, parameters and evidence validation. The existing pilot
+budget, authentication controls and source rules remain unchanged.

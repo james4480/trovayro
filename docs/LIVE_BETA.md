@@ -117,3 +117,16 @@ The browser transports an encoded password in the HTTPS Authorization
 header only, never in a URL, body or local storage. This is encoding, not
 encryption; HTTPS and Worker secret storage provide transport and storage
 protection. Legacy Bearer clients remain accepted.
+
+## v0.7.3 — diagnose provider access without a paid search
+After unlocking, select **Check OpenAI connection**. The Worker makes an
+authenticated GET to OpenAI model metadata for the configured model, with
+an eight-second timeout. No generation or search tool is called and the
+trial counters remain unchanged. Successful model access does not establish
+Responses API permission, sufficient billing or web-search compatibility.
+A restricted key can deny the GET even when Responses permission is granted.
+Only safe, fixed diagnostic codes are reflected; raw provider errors, which
+may echo secrets or query data, are not returned or logged. Failed search
+attempts still consume the existing quota; when a provider response includes
+usage but evidence is unusable, account for that usage rather than the
+fallback estimate. The three existing failed reservations are preserved.

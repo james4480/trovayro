@@ -118,10 +118,10 @@ for(const route of mainRoutes){
  // Language-specific example query values are intentionally localized.
  if(lang!=='en')html=html.replace('data-query="Headphones under CHF 250"','data-query="'+(await import('../src/locales.mjs')).t(lang,'Headphones under CHF 250')+'"');
  // New release script URLs prevent an old cached market UI from controlling new markup.
- html=html.replace(/(src|href)="([^"]*\/assets\/(?:market\.mjs|import\.mjs|product\.mjs|catalog-product\.mjs|market\.css))"/g,'$1="$2?v=0.7.2"');
+ html=html.replace(/(src|href)="([^"]*\/assets\/(?:market\.mjs|import\.mjs|product\.mjs|catalog-product\.mjs|market\.css))"/g,'$1="$2?v=0.7.3"');
  if(origin)html=html.replace('</head>','<link rel="canonical" href="'+origin+prefix+route+'">'+locales.map(l=>'<link rel="alternate" hreflang="'+l+'-CH" href="'+origin+base+(l==='en'?'':l+'/')+route+'">').join('')+'</head>');
  await write((lang==='en'?'':lang+'/')+route+'index.html',html);
  }
 }
 
-for(const f of ['market.mjs','market-core.mjs','import.mjs','import-core.mjs','product.mjs','catalog-product.mjs','discovery-client.mjs','comparison-card.mjs']){const full=path.join(OUT,'assets',f);const source=await fs.readFile(full,'utf8');await fs.writeFile(full,source.replace(/(from ['"]\.\/[^'"]+\.mjs)(['"])/g,'$1?v=0.7.2$2'));}
+for(const f of ['market.mjs','market-core.mjs','import.mjs','import-core.mjs','product.mjs','catalog-product.mjs','discovery-client.mjs','comparison-card.mjs']){const full=path.join(OUT,'assets',f);const source=await fs.readFile(full,'utf8');await fs.writeFile(full,source.replace(/(from ['"]\.\/[^'"]+\.mjs)(['"])/g,'$1?v=0.7.3$2'));}

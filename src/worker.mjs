@@ -3,9 +3,9 @@
 import {couponEstimate,aggregateReviews} from './pricing-reviews.mjs';
 import {getCatalogue,getProduct,catalogueStatus} from './catalogue-api.mjs';
 import {calculateLandedCost} from './landed-cost.mjs';
-import {betaCapabilities,betaAccess,betaSearch} from './beta-search.mjs';
+import {betaCapabilities,betaAccess,betaSearch,betaDiagnostics} from './beta-search.mjs';
 
-export const API_VERSION='0.7.2';
+export const API_VERSION='0.7.3';
 const siteOrigin='https://james4480.github.io';
 const allowedOrigins=new Set([siteOrigin]);
 const maximumBody=32768;
@@ -77,6 +77,7 @@ export async function handleRequest(request,env={}){
    return response({error:'Route not found.'},404,origin);
   }
   if(request.method!=='POST')return response({error:'Method not allowed.'},405,origin,{Allow:'GET, POST, OPTIONS'});
+  if(route==='/api/search/diagnostics')return response(await betaDiagnostics(env,request.headers.get('authorization'),{clientId}),200,origin);
   if(route==='/api/search/access')return response(await betaAccess(env,request.headers.get('authorization'),Date.now,clientId),200,origin);
   if(route==='/api/search'){
    const input=await readJSON(request);
@@ -92,7 +93,7 @@ export async function handleRequest(request,env={}){
   const result=route==='/api/coupon'?discount(input):route==='/api/reviews/aggregate'?reviews(input):landed(input);
   return response(result,200,origin);
  }catch(error){
-  return response({error:error.status?error.message:'Invalid calculation input.'},error.status||400,origin);
+  return response({error:error.status?error.message:'Invalid calculation input.',...(error.status===502&&error.reason?{reason:error.reason}:{})},error.status||400,origin);
  }
 }
 export default {fetch:handleRequest};

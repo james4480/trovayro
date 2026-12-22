@@ -26,8 +26,8 @@
     "redact_query_string": true
   },
   "annotations": {
-    "workers/message": "Simpler beta passwords with durable per-client and global attempt limits; preserve secrets and quota",
-    "workers/tag": "v0.7.2"
+    "workers/message": "Private model-access diagnostics and sanitized provider errors; preserve secrets and quota",
+    "workers/tag": "v0.7.3"
   },
   "keep_bindings": [
     "secret_text"

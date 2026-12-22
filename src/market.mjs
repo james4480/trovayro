@@ -1,6 +1,6 @@
 import {comparisonModel,comparisonCard,sortComparisons} from './comparison-card.mjs';
 import {t} from './locales.mjs';
-import {resolveSearchEndpoint,getDiscoveryCapabilities,liveDiscovery,unlockBeta} from './discovery-client.mjs';
+import {resolveSearchEndpoint,getDiscoveryCapabilities,liveDiscovery,unlockBeta,diagnoseBeta} from './discovery-client.mjs';
 import {findProducts,trackClick} from './market-core.mjs';
 const $=s=>document.getElementById(s);
 const chf=n=>new Intl.NumberFormat('en-CH',{style:'currency',currency:'CHF'}).format(n);
@@ -15,6 +15,20 @@ let capabilities={enabled:false,providers:[]},betaToken=null,betaInfo=null,betaC
 const canDiscover=()=>capabilities.requiresBetaToken?!!betaToken&&!!betaInfo?.ready:capabilities.enabled;
 const savedNote=$('snapshotNote').textContent;
 const readinessMessages={'provider-not-configured':'OpenAI API key is missing or incomplete in the Worker configuration. Add OPENAI_API_KEY as a Cloudflare Worker secret, then refresh beta status.','catalogue-unavailable':'Beta database is unavailable. No provider call was made.','pilot-not-initialized':'Beta budget has not been initialized.','pilot-paused':'The private beta is paused.'};
+const providerMessages={
+ 'model-access-ok':'OpenAI accepted the API key and returned model metadata. Billing and live web search are not yet verified.',
+ 'provider-credential':'OpenAI rejected the API key. Check that the full active secret key is saved as OPENAI_API_KEY in Cloudflare, not the masked key or tracking ID.',
+ 'provider-permission':'OpenAI denied access. Check the key’s endpoint permissions and project model permissions. A restricted key may deny the metadata check even if search is permitted.',
+ 'provider-model':'OpenAI did not grant access to the configured model. Check model access in the OpenAI project.',
+ 'provider-billing':'OpenAI reports insufficient quota or a billing limit. Check API billing, credits and project limits.',
+ 'provider-rate-limit':'OpenAI rate limit reached. Wait before retrying.',
+ 'provider-request':'OpenAI rejected the search request parameters. Developer review required before retrying.',
+ 'provider-evidence':'OpenAI returned evidence that could not be validated. No unsupported prices were displayed.',
+ 'provider-incomplete':'OpenAI did not complete the search response. Developer review required.',
+ 'provider-unavailable':'OpenAI connection unavailable. No successful response was received.',
+ 'provider-not-configured':readinessMessages['provider-not-configured']
+};
+const providerMessage=reason=>Object.hasOwn(providerMessages,reason)?providerMessages[reason]:providerMessages['provider-unavailable'];
 const staticIds=new Set();
 const productURL=p=>new URL(p.catalogueSource==='database'&&!staticIds.has(p.id)?'catalog-product/?id='+encodeURIComponent(p.id):'products/'+encodeURIComponent(p.id)+'/',pageBase);
 function displayCards(items){
@@ -51,7 +65,7 @@ async function runDiscovery(){
  const query=$('query').value.trim();if(query.length<2||!canDiscover())return;
  const id=++requestId;$('aiSuggest').disabled=true;$('discoveryState').textContent='Searching across the web for retailers and exact product variants…';
  try{const result=await liveDiscovery(endpoint,query,locale,fetch,betaToken);if(id===requestId&&$('query').value.trim()===query){dynamic=result;render();$('discoveryState').textContent='Live search returned sourced listings. Check exact variant and final checkout price.';}}
- catch(e){if(id===requestId){const message=e.status===429?'Beta search limit reached or another search is running. Showing saved observations.':'Live search unavailable. Showing saved observations.';$('discoveryState').textContent=tx(message);if(capabilities.catalogue)await refreshCatalogue(message);}}
+ catch(e){if(id===requestId){const message=e.status===429?'Beta search limit reached or another search is running. Showing saved observations.':e.status===502?providerMessage(e.reason)+' '+tx('Showing saved observations.'):'Live search unavailable. Showing saved observations.';$('discoveryState').textContent=tx(message);if(capabilities.catalogue)await refreshCatalogue(message);}}
  finally{$('aiSuggest').disabled=false;if(betaToken)void refreshBetaStatus();}
 }
 async function refreshCatalogue(finalMessage=null){
@@ -76,6 +90,8 @@ function updateBetaUI(){
  $('betaForm').hidden=!protectedBeta||!!betaToken;
  $('betaLock').hidden=!protectedBeta||!betaToken;
  $('betaRefresh').hidden=!protectedBeta||!betaToken;
+ $('betaDiagnose').hidden=!protectedBeta||!betaToken;
+ if(!betaToken){$('betaDiagnosis').hidden=true;$('betaDiagnosis').textContent='';}
  $('aiSuggest').hidden=!canDiscover();
  document.querySelectorAll('[data-live-example]').forEach(b=>b.hidden=!canDiscover());
  $('discoveryState').textContent=canDiscover()?tx('Live discovery enabled. Searches are sent to external providers.'):protectedBeta&&!betaToken?tx('Private beta locked. Showing saved price and review observations.'):tx('Live search is not connected. Showing saved price and review observations.');
@@ -110,6 +126,14 @@ async function refreshBetaStatus(){
  finally{if(id===betaCheckId)$('betaRefresh').disabled=false;}
 }
 $('betaRefresh').addEventListener('click',refreshBetaStatus);
+$('betaDiagnose').addEventListener('click',async()=>{
+ const token=betaToken;if(!token)return;
+ const button=$('betaDiagnose'),status=$('betaDiagnosis');
+ status.hidden=false;status.textContent=tx('Checking OpenAI model access (no search unit used)…');button.disabled=true;
+ try{const result=await diagnoseBeta(endpoint,token);if(token===betaToken)status.textContent=tx(providerMessage(result.reason));}
+ catch(e){if(token===betaToken)status.textContent=tx(e.message);}
+ finally{button.disabled=false;}
+});
 $('aiSuggest').addEventListener('click',runDiscovery);
 updateBetaUI();
 if(capabilities.catalogue)refreshCatalogue();

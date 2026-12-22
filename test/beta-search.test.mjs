@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {betaAccess,betaCapabilities,betaSearch,estimatedMicros,BETA_MODEL,validBetaPassword,AUTH_WINDOW,AUTH_CLIENT_MAX,AUTH_GLOBAL_MAX} from '../src/beta-search.mjs';
+import {betaAccess,betaCapabilities,betaSearch,betaDiagnostics,estimatedMicros,BETA_MODEL,validBetaPassword,AUTH_WINDOW,AUTH_CLIENT_MAX,AUTH_GLOBAL_MAX} from '../src/beta-search.mjs';
 import {handleRequest} from '../src/worker.mjs';
-import {unlockBeta,liveDiscovery,betaAuthorization} from '../src/discovery-client.mjs';
+import {unlockBeta,liveDiscovery,betaAuthorization,diagnoseBeta} from '../src/discovery-client.mjs';
 const sqlite=await import('node:sqlite').catch(()=>null);
 const token='tvb_test_only_abcdefghijklmnopqrstuvwxyz',header='Bearer '+token,fakeKey='fixture-only-not-a-real-openai-key';
 const fixed=Date.parse('2026-12-21T10:00:00Z');
@@ -166,4 +166,33 @@ test('worker shares the same client lockout across routes and ignores forwarded-
  assert.equal((await send('/api/search/access',header)).status,429);
  assert.equal(db.prepare("SELECT used FROM search_beta_budget WHERE id='pilot'").get().used,0);
  db.close();
+});
+
+test('private model-access diagnostic authenticates, uses GET only, and consumes no search quota',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture();let calls=0;
+ const fetcher=async(url,opts)=>{calls++;assert.equal(url,'https://api.openai.com/v1/models/'+BETA_MODEL);assert.equal(opts.method,'GET');assert.equal(opts.headers.Authorization,'Bearer '+fakeKey);assert.equal(opts.body,undefined);return new Response(JSON.stringify({id:BETA_MODEL}));};
+ await assert.rejects(betaDiagnostics(env,'Bearer wrong',{clock:()=>fixed,fetcher}),{status:401});
+ assert.equal(calls,0);
+ assert.deepEqual(await betaDiagnostics(env,header,{clock:()=>fixed,fetcher}),{ok:true,reason:'model-access-ok'});
+ assert.equal(calls,1);assert.equal(db.prepare('SELECT used FROM search_beta_budget').get().used,0);
+ assert.equal(db.prepare('SELECT count(*) AS n FROM search_beta_usage').get().n,0);
+ for(const [status,code,reason] of [[401,'invalid_api_key','provider-credential'],[403,'denied','provider-permission'],[404,'model_not_found','provider-model'],[429,'insufficient_quota','provider-billing'],[429,'rate_limit_exceeded','provider-rate-limit'],[400,'invalid_request_error','provider-request']]){
+  const result=await betaDiagnostics(env,header,{clock:()=>fixed,fetcher:async()=>new Response(JSON.stringify({error:{code,message:'Sensitive fixture '+fakeKey}}),{status})});
+  assert.deepEqual(result,{ok:false,reason});
+ }
+ db.close();
+});
+test('provider failures expose only bounded diagnostic codes and preserve reported usage on invalid evidence',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture();
+ await assert.rejects(betaSearch(env,header,{query:'first fixture'},{clock:()=>fixed,fetcher:async()=>new Response(JSON.stringify({error:{code:'invalid_api_key',message:'Secret '+fakeKey}}),{status:401})}),e=>e.status===502&&e.reason==='provider-credential'&&!e.message.includes(fakeKey));
+ const malformed={...reply,output:[{type:'web_search_call',status:'completed'},{type:'message',content:[{type:'output_text',text:'invalid JSON',annotations:[{type:'url_citation',url:fixtureURL}]}]}]};
+ await assert.rejects(betaSearch(env,header,{query:'second fixture'},{clock:()=>fixed,fetcher:async()=>new Response(JSON.stringify(malformed))}),{status:502,reason:'provider-evidence'});
+ const rows=db.prepare('SELECT status,est_usd_micros FROM search_beta_usage').all();
+ assert.deepEqual(rows.map(r=>r.est_usd_micros).sort((a,b)=>a-b),[12000,200000]);
+ assert.equal(db.prepare('SELECT used FROM search_beta_budget').get().used,2);db.close();
+});
+test('diagnostic UI sends token only in authorization and propagates provider reason',async()=>{
+ const endpoint=new URL('https://api.example.org/api/search');
+ assert.deepEqual(await diagnoseBeta(endpoint,token,async(u,opt)=>{assert.equal(u.href,'https://api.example.org/api/search/diagnostics');assert.equal(opt.headers.Authorization,betaAuthorization(token));assert.equal(opt.body,'{}');return new Response('{"ok":true,"reason":"model-access-ok"}');}),{ok:true,reason:'model-access-ok'});
+ await assert.rejects(liveDiscovery(endpoint,'Pixel','en',async()=>new Response('{"reason":"provider-credential"}',{status:502}),token),{status:502,reason:'provider-credential'});
 });

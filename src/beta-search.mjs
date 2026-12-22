@@ -1,7 +1,7 @@
 // Private search pilot. No API key in the browser. One atomic global lease,
 // hard non-renewing request quota, and short-lived hashed-query cache.
 import {timingSafeEqual} from 'node:crypto';
-import {parseSearch,searchAI,rankDiscovery} from './discovery.mjs';
+import {parseSearch,searchAI,rankDiscovery,checkAIConnection} from './discovery.mjs';
 export const BETA_MODEL='gpt-6-luna';
 export const BETA_TOOLS=4;
 export const BETA_OUTPUT=7000;
@@ -95,6 +95,11 @@ export async function betaAccess(env,header,clock=Date.now,clientId){
  if(!providerConfigured(env))return {...base,...quota,reason:'provider-not-configured'};
  return {...base,...quota,ready:true,reason:null};
 }
+export async function betaDiagnostics(env,header,{clock=Date.now,clientId,fetcher=fetch}={}){
+ await authenticateToken(env,header,clock,clientId);
+ if(!providerConfigured(env))return {ok:false,reason:'provider-not-configured'};
+ return checkAIConnection({key:env.OPENAI_API_KEY,model:BETA_MODEL,fetcher});
+}
 async function getCache(db,key,now){
  const row=await first(db,'SELECT payload FROM search_beta_cache WHERE cache_key=? AND expires_at>?',[key,now]);
  if(!row)return null;
@@ -141,7 +146,11 @@ export async function betaSearch(env,header,input,{clock=Date.now,fetcher=fetch,
   const response={mode:'dynamic-discovery',locale:parsed.locale,budget:parsed.budget,asOf:new Date(now).toISOString(),providers:['OpenAI web search'],unavailable:[],products,cached:false};
   await run(db,'INSERT INTO search_beta_cache(cache_key,expires_at,payload) VALUES(?,?,?) ON CONFLICT(cache_key) DO UPDATE SET expires_at=excluded.expires_at,payload=excluded.payload',[key,clock()+CACHE_TTL,JSON.stringify(response)]);
   outcome='success';return response;
- }catch{throw err('Live discovery failed or returned unusable evidence. No new prices were invented.',502);}
+ }catch(e){
+  if(e.usage)usage=e.usage;
+  const reason=['provider-billing','provider-credential','provider-model','provider-permission','provider-rate-limit','provider-request','provider-unavailable','provider-evidence','provider-incomplete'].includes(e.reason)?e.reason:'provider-unavailable';
+  throw Object.assign(err('Live discovery failed or returned unusable evidence. No new prices were invented.',502),{reason});
+ }
  finally{
   const cost=called?estimatedMicros(usage):0;
   // Persist usage before releasing the lease; if storage fails, leave the
