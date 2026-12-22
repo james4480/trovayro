@@ -93,3 +93,10 @@ cache, audit/usage tracking, atomic one-at-a-time reservation, 100-call
 non-renewing trial and 10-call daily cap. The owner must configure project
 spend controls and two separate Worker secrets before the private beta
 can call OpenAI. See [activation and budget controls](docs/LIVE_BETA.md).
+
+## v0.7.1 — beta readiness and quota visibility
+Authenticated operators can inspect setup status and refresh current quota
+and estimated usage even before the provider key is available. The site
+distinguishes saved observations from sourced web search evidence. No
+provider call or trial quota is consumed by checking readiness; true
+provider functionality must still be validated with a bounded live search.

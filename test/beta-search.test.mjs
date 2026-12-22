@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {betaAccess,betaCapabilities,betaSearch,estimatedMicros,BETA_MODEL} from '../src/beta-search.mjs';
+import {handleRequest} from '../src/worker.mjs';
 import {unlockBeta,liveDiscovery} from '../src/discovery-client.mjs';
 const sqlite=await import('node:sqlite').catch(()=>null);
 const token='tvb_test_only_abcdefghijklmnopqrstuvwxyz',header='Bearer '+token,fakeKey='fixture-only-not-a-real-openai-key';
@@ -69,4 +70,41 @@ test('browser beta client uses authorization header only, never URL or JSON body
  const endpoint=new URL('https://api.example.org/api/search');
  await unlockBeta(endpoint,token,async(u,opt)=>{assert.equal(u.href,'https://api.example.org/api/search/access');assert.equal(opt.headers.Authorization,header);assert.equal(opt.body,'{}');return new Response('{"ok":true}');});
  await liveDiscovery(endpoint,'Pixel','en',async(u,opt)=>{assert.equal(u.href,endpoint.href);assert.equal(opt.headers.Authorization,header);assert.deepEqual(JSON.parse(opt.body),{query:'Pixel',locale:'en'});return new Response('{"mode":"dynamic-discovery","products":[]}');},token);
+});
+
+
+test('authenticated readiness exposes missing provider, absent DB and pause without consuming budget or revealing secrets',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture(),missing={...env,OPENAI_API_KEY:undefined};
+ const cap=await betaCapabilities(missing);
+ assert.equal(cap.enabled,false);assert.equal(cap.accessAvailable,true);
+ assert.ok(!JSON.stringify(cap).includes('provider-not-configured'));
+ await assert.rejects(betaAccess(missing,'Bearer wrong'),{status:401});
+ const r=await betaAccess(missing,header,()=>fixed);
+ assert.equal(r.ok,true);assert.equal(r.ready,false);assert.equal(r.reason,'provider-not-configured');
+ assert.equal(r.remaining,100);assert.equal(r.estimatedLimitUSD,20);
+ assert.ok(!JSON.stringify(r).includes(token));assert.ok(!JSON.stringify(r).includes(fakeKey));
+ assert.equal((await betaAccess({...env,CATALOGUE:null},header)).reason,'catalogue-unavailable');
+ assert.equal((await betaAccess(env,header)).ready,true);
+ db.prepare("UPDATE search_beta_budget SET enabled=0 WHERE id='pilot'").run();
+ assert.equal((await betaAccess(env,header)).reason,'pilot-paused');
+ assert.equal(db.prepare("SELECT used FROM search_beta_budget WHERE id='pilot'").get().used,0);
+ assert.equal(db.prepare("SELECT count(*) AS n FROM search_beta_usage").get().n,0);
+ db.close();
+});
+test('hosted readiness route authenticates when provider is absent, marks response no-store and never enables search',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture(),missing={...env,OPENAI_API_KEY:undefined};
+ const request=(path,authorization)=>new Request('https://worker.example'+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:authorization},body:JSON.stringify({query:'fixture'})});
+ const denied=await handleRequest(request('/api/search/access','Bearer wrong'),missing);assert.equal(denied.status,401);
+ const accepted=await handleRequest(request('/api/search/access',header),missing);assert.equal(accepted.status,200);
+ assert.equal(accepted.headers.get('Cache-Control'),'no-store');const data=await accepted.json();
+ assert.equal(data.ready,false);assert.equal(data.reason,'provider-not-configured');
+ assert.equal((await handleRequest(request('/api/search',header),missing)).status,503);
+ assert.equal(db.prepare("SELECT used FROM search_beta_budget WHERE id='pilot'").get().used,0);db.close();
+});
+test('readiness accurately displays exhausted spending and search quota without blocking access to status',{skip:!sqlite},async()=>{
+ const {db,env}=await fixture();
+ db.prepare("UPDATE search_beta_budget SET used=100,day_key='2026-12-21',day_used=10,est_usd_micros=20000000 WHERE id='pilot'").run();
+ const r=await betaAccess(env,header,()=>fixed);
+ assert.equal(r.ready,true);assert.equal(r.remaining,0);assert.equal(r.dailyRemaining,0);assert.equal(r.estimatedLimitReached,true);
+ assert.equal(r.estimatedUSD,20);db.close();
 });

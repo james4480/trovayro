@@ -12,26 +12,42 @@ const run=async(db,sql,args=[])=>{const st=db.prepare(sql);return (args.length?s
 const digest=async value=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 const dayOf=t=>new Date(t).toISOString().slice(0,10);
-const configuration=env=>!!env.CATALOGUE&&typeof env.OPENAI_API_KEY==='string'&&env.OPENAI_API_KEY.trim().length>=20&&typeof env.TROVAYRO_BETA_TOKEN==='string'&&/^tvb_[A-Za-z0-9_-]{24,128}$/.test(env.TROVAYRO_BETA_TOKEN);
+const tokenConfigured=env=>typeof env.TROVAYRO_BETA_TOKEN==='string'&&/^tvb_[A-Za-z0-9_-]{24,128}$/.test(env.TROVAYRO_BETA_TOKEN);
+const providerConfigured=env=>typeof env.OPENAI_API_KEY==='string'&&env.OPENAI_API_KEY.trim().length>=20;
+const configuration=env=>!!env.CATALOGUE&&providerConfigured(env)&&tokenConfigured(env);
 async function budget(db){return first(db,"SELECT * FROM search_beta_budget WHERE id='pilot'");}
-function status(b,now){return {remaining:Math.max(0,b.max_calls-b.used),dailyRemaining:Math.max(0,b.max_daily-(b.day_key===dayOf(now)?b.day_used:0)),maxCalls:b.max_calls,maxDaily:b.max_daily,estimatedUSD:Math.round(b.est_usd_micros/10000)/100,model:BETA_MODEL};}
+function status(b,now){return {remaining:Math.max(0,b.max_calls-b.used),dailyRemaining:Math.max(0,b.max_daily-(b.day_key===dayOf(now)?b.day_used:0)),maxCalls:b.max_calls,maxDaily:b.max_daily,estimatedUSD:Math.round(b.est_usd_micros/10000)/100,model:BETA_MODEL,estimatedLimitUSD:ESTIMATE_CAP_MICROS/1e6,busy:b.active_until>now,estimatedLimitReached:b.est_usd_micros>=ESTIMATE_CAP_MICROS};}
 export async function betaCapabilities(env){
- const disabled={hosted:true,enabled:false,requiresBetaToken:true,providers:[],remaining:0,mode:'credential-free',reason:'Private live search requires configuration.'};
+ const disabled={hosted:true,enabled:false,requiresBetaToken:true,accessAvailable:tokenConfigured(env),providers:[],remaining:0,mode:'credential-free',reason:'Private live search is unavailable.'};
  if(!configuration(env))return disabled;
- try{const b=await budget(env.CATALOGUE);if(!b||b.enabled!==1)return disabled;return {hosted:true,enabled:true,requiresBetaToken:true,providers:['OpenAI web search'],mode:'private-beta',model:BETA_MODEL};}catch{return disabled;}
+ try{const b=await budget(env.CATALOGUE);if(!b||b.enabled!==1)return disabled;return {hosted:true,enabled:true,requiresBetaToken:true,accessAvailable:true,providers:['OpenAI web search'],mode:'private-beta',model:BETA_MODEL};}catch{return disabled;}
 }
-async function authenticate(env,header){
- if(!configuration(env))throw err('Live discovery is not configured. No provider was called.',503);
+async function authenticateToken(env,header){
+ if(!tokenConfigured(env))throw err('Private beta access is unavailable.',503);
  const token=typeof header==='string'&&header.startsWith('Bearer ')?header.slice(7):'';
  if(!/^tvb_[A-Za-z0-9_-]{24,128}$/.test(token))throw err('Private beta access code required.',401);
  const [a,b]=await Promise.all([digest(token),digest(env.TROVAYRO_BETA_TOKEN)]);
  if(!timingSafeEqual(a,b))throw err('Invalid private beta access code.',401);
+}
+async function authenticate(env,header){
+ if(!configuration(env))throw err('Live discovery is not configured. No provider was called.',503);
+ await authenticateToken(env,header);
  const control=await budget(env.CATALOGUE);
  if(!control||control.enabled!==1)throw err('Private beta is paused.',503);
  return control;
 }
 export async function betaAccess(env,header,clock=Date.now){
- const b=await authenticate(env,header);return {ok:true,...status(b,clock())};
+ // Readiness check authenticates first and never calls the provider.
+ // The operator can unlock diagnostics even if the API key is missing.
+ await authenticateToken(env,header);
+ const base={ok:true,ready:false,model:BETA_MODEL};
+ if(!env.CATALOGUE)return {...base,reason:'catalogue-unavailable'};
+ let b;try{b=await budget(env.CATALOGUE);}catch{return {...base,reason:'catalogue-unavailable'};}
+ if(!b)return {...base,reason:'pilot-not-initialized'};
+ const quota=status(b,clock());
+ if(b.enabled!==1)return {...base,...quota,reason:'pilot-paused'};
+ if(!providerConfigured(env))return {...base,...quota,reason:'provider-not-configured'};
+ return {...base,...quota,ready:true,reason:null};
 }
 async function getCache(db,key,now){
  const row=await first(db,'SELECT payload FROM search_beta_cache WHERE cache_key=? AND expires_at>?',[key,now]);

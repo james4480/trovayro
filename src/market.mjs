@@ -11,8 +11,10 @@ const endpoint=resolveSearchEndpoint(document.querySelector('main').dataset.sear
 const locale=document.documentElement.lang.slice(0,2);
 const tx=s=>t(locale,s);
 const pageBase=new URL(locale==='en'?'':locale+'/',base);
-let capabilities={enabled:false,providers:[]},betaToken=null;
-const canDiscover=()=>capabilities.enabled&&(!capabilities.requiresBetaToken||!!betaToken);
+let capabilities={enabled:false,providers:[]},betaToken=null,betaInfo=null,betaCheckId=0;
+const canDiscover=()=>capabilities.requiresBetaToken?!!betaToken&&!!betaInfo?.ready:capabilities.enabled;
+const savedNote=$('snapshotNote').textContent;
+const readinessMessages={'provider-not-configured':'OpenAI API key is missing or incomplete in the Worker configuration. Add OPENAI_API_KEY as a Cloudflare Worker secret, then refresh beta status.','catalogue-unavailable':'Beta database is unavailable. No provider call was made.','pilot-not-initialized':'Beta budget has not been initialized.','pilot-paused':'The private beta is paused.'};
 const staticIds=new Set();
 const productURL=p=>new URL(p.catalogueSource==='database'&&!staticIds.has(p.id)?'catalog-product/?id='+encodeURIComponent(p.id):'products/'+encodeURIComponent(p.id)+'/',pageBase);
 function displayCards(items){
@@ -23,6 +25,8 @@ function displayCards(items){
  }).join('')||'<p>'+tx('No matching sourced products. Try a model name or category.')+'</p>';
 }
 function render(){
+ $('resultMode').textContent=tx(dynamic?'Web search evidence':'Saved price observations');
+ $('snapshotNote').textContent=dynamic?tx('Source-backed search results, not live merchant feeds or confirmed checkout prices. Verify exact variant, availability and delivery.'):savedNote;
  if(dynamic){
   $('resultsTitle').textContent=tx('Web search results');
   $('answer').textContent=dynamic.products.length+' '+tx('discovered products')+' · '+dynamic.providers.join(' + ')+' · '+new Date(dynamic.asOf).toLocaleString()+(dynamic.cached?' (cached)':'')+(dynamic.unavailable.length?' · Some providers unavailable':'')+' · '+tx('Prices are sourced estimates, not checkout-confirmed.');
@@ -48,7 +52,7 @@ async function runDiscovery(){
  const id=++requestId;$('aiSuggest').disabled=true;$('discoveryState').textContent='Searching across the web for retailers and exact product variants…';
  try{const result=await liveDiscovery(endpoint,query,locale,fetch,betaToken);if(id===requestId&&$('query').value.trim()===query){dynamic=result;render();$('discoveryState').textContent='Live search returned sourced listings. Check exact variant and final checkout price.';}}
  catch(e){if(id===requestId){const message=e.status===429?'Beta search limit reached or another search is running. Showing saved observations.':'Live search unavailable. Showing saved observations.';$('discoveryState').textContent=tx(message);if(capabilities.catalogue)await refreshCatalogue(message);}}
- finally{$('aiSuggest').disabled=false;}
+ finally{$('aiSuggest').disabled=false;if(betaToken)void refreshBetaStatus();}
 }
 async function refreshCatalogue(finalMessage=null){
  const id=++requestId,query=$('query').value.trim(),cat=category;
@@ -62,27 +66,50 @@ async function refreshCatalogue(finalMessage=null){
   if(data.mode!=='saved-observations'||!Array.isArray(data.products))throw Error('Invalid catalogue response');
   if(id!==requestId||query!==$('query').value.trim()||cat!==category)return;
   catalog=data;render();
-  $('discoveryState').textContent=tx(finalMessage||(canDiscover()?'Hosted catalogue online · saved observations, not live prices.':capabilities.enabled?'Private beta locked. Showing saved price and review observations.':'Live search is not connected. Showing saved price and review observations.'))+(data.partial?' · Limited results; refine your search.':'');
+  $('discoveryState').textContent=tx(finalMessage||(canDiscover()?'Hosted catalogue online · saved observations, not live prices.':capabilities.requiresBetaToken&&!betaToken&&capabilities.accessAvailable?'Private beta locked. Showing saved price and review observations.':'Live search is not connected. Showing saved price and review observations.'))+(data.partial?' · Limited results; refine your search.':'');
  }catch{if(id===requestId)$('discoveryState').textContent=tx('Hosted catalogue unavailable. Showing the local research snapshot.');}
 }
 capabilities=await getDiscoveryCapabilities(endpoint);
 function updateBetaUI(){
- const protectedBeta=capabilities.enabled&&capabilities.requiresBetaToken;
+ const protectedBeta=capabilities.requiresBetaToken&&(capabilities.accessAvailable||capabilities.enabled||!!betaToken);
  $('betaPanel').hidden=!protectedBeta;
  $('betaForm').hidden=!protectedBeta||!!betaToken;
  $('betaLock').hidden=!protectedBeta||!betaToken;
+ $('betaRefresh').hidden=!protectedBeta||!betaToken;
  $('aiSuggest').hidden=!canDiscover();
  document.querySelectorAll('[data-live-example]').forEach(b=>b.hidden=!canDiscover());
- $('discoveryState').textContent=canDiscover()?tx('Live discovery enabled. Searches are sent to external providers.'):protectedBeta?tx('Private beta locked. Showing saved price and review observations.'):tx('Live search is not connected. Showing saved price and review observations.');
+ $('discoveryState').textContent=canDiscover()?tx('Live discovery enabled. Searches are sent to external providers.'):protectedBeta&&!betaToken?tx('Private beta locked. Showing saved price and review observations.'):tx('Live search is not connected. Showing saved price and review observations.');
 }
 $('betaForm').addEventListener('submit',async e=>{
  e.preventDefault();const token=$('betaCode').value;
  const submit=$('betaForm').querySelector('button');submit.disabled=true;
  try{const access=await unlockBeta(endpoint,token);if(!access.ok)throw Error('Private beta unavailable.');
-  betaToken=token;$('betaCode').value='';$('betaStatus').textContent=tx('Private beta unlocked')+' · '+access.remaining+' '+tx('searches left in the pilot')+' · '+access.dailyRemaining+' '+tx('new searches available today')+'. '+tx('Queries are sent to OpenAI. Do not include personal data.');updateBetaUI();
+  betaToken=token;betaInfo=access;$('betaRefresh').disabled=false;$('betaCode').value='';showBetaStatus();updateBetaUI();
  }catch(e){$('betaStatus').textContent=tx(e.message);$('betaCode').value='';}finally{submit.disabled=false;}
 });
-$('betaLock').addEventListener('click',()=>{betaToken=null;$('betaCode').value='';resetAI();catalog=localSnapshot||catalog;render();updateBetaUI();$('betaStatus').textContent=tx('Private beta locked.');if(capabilities.catalogue)refreshCatalogue();});
+$('betaLock').addEventListener('click',()=>{betaToken=null;betaInfo=null;betaCheckId++;$('betaCode').value='';resetAI();catalog=localSnapshot||catalog;render();updateBetaUI();$('betaStatus').textContent=tx('Private beta locked.');if(capabilities.catalogue)refreshCatalogue();});
+function showBetaStatus(){
+ const a=betaInfo;
+ const status=a.ready?tx('Private beta unlocked · configuration ready; provider not yet verified'):tx(readinessMessages[a.reason]||'Private beta unavailable.');
+ const quota=Number.isFinite(a.remaining)&&Number.isFinite(a.estimatedUSD)&&Number.isFinite(a.estimatedLimitUSD)?' · '+a.remaining+' '+tx('searches left in the pilot')+' · '+a.dailyRemaining+' '+tx('new searches available today')+' · '+tx('Estimated usage')+' USD '+a.estimatedUSD.toFixed(2)+' / '+a.estimatedLimitUSD.toFixed(2):'';
+ $('betaStatus').textContent=status+quota+(a.ready?(a.estimatedLimitReached?' · '+tx('Estimated spending limit reached. Cached results only.'):a.remaining===0||a.dailyRemaining===0?' · '+tx('Search limit reached. Cached results only.'):'')+' · '+tx('Queries are sent to OpenAI. Do not include personal data.'):'');
+}
+async function refreshBetaStatus(){
+ if(!betaToken)return;
+ const token=betaToken,id=++betaCheckId;
+ $('betaRefresh').disabled=true;
+ try{
+  const result=await unlockBeta(endpoint,token);
+  if(id!==betaCheckId||token!==betaToken)return;
+  if(!result.ok)throw Error('Private beta unavailable.');
+  betaInfo=result;showBetaStatus();
+  // Keep the current result/search status intact while updating controls.
+  $('aiSuggest').hidden=!canDiscover();
+  document.querySelectorAll('[data-live-example]').forEach(b=>b.hidden=!canDiscover());
+ }catch(e){if(id===betaCheckId&&token===betaToken){betaInfo=null;$('betaStatus').textContent=tx(e.message);updateBetaUI();}}
+ finally{if(id===betaCheckId)$('betaRefresh').disabled=false;}
+}
+$('betaRefresh').addEventListener('click',refreshBetaStatus);
 $('aiSuggest').addEventListener('click',runDiscovery);
 updateBetaUI();
 if(capabilities.catalogue)refreshCatalogue();

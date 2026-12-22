@@ -26,8 +26,8 @@
     "redact_query_string": true
   },
   "annotations": {
-    "workers/message": "Private capped search beta; activation requires separate server secrets; no secrets in deployment metadata",
-    "workers/tag": "v0.7.0"
+    "workers/message": "Private beta readiness diagnostics and usage display; preserve existing secrets and quota",
+    "workers/tag": "v0.7.1"
   },
   "keep_bindings": [
     "secret_text"

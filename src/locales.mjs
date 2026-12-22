@@ -2,6 +2,18 @@ export const locales=['en','de','fr','it'];
 // English UI source phrase -> German, French, Italian. Evidence from retailers
 // is deliberately retained in its original language.
 const entries={
+ 'Refresh beta status':['Beta-Status aktualisieren','Actualiser le statut bêta','Aggiorna stato beta'],
+ 'Saved price observations':['Gespeicherte Preisbeobachtungen','Prix observés enregistrés','Prezzi osservati salvati'],
+ 'Web search evidence':['Quellen aus der Web-Suche','Sources de recherche web','Fonti della ricerca web'],
+ 'Source-backed search results, not live merchant feeds or confirmed checkout prices. Verify exact variant, availability and delivery.':['Suchergebnisse mit Quellen, keine Live-Feeds oder bestätigten Kassenpreise. Variante, Verfügbarkeit und Versand prüfen.','Résultats sourcés, ni flux marchands en direct ni prix final confirmé. Vérifiez la variante, la disponibilité et la livraison.','Risultati con fonti, non feed in tempo reale o prezzi confermati al checkout. Verifica variante, disponibilità e consegna.'],
+ 'Private beta unlocked · configuration ready; provider not yet verified':['Private Beta freigeschaltet · Konfiguration bereit; Anbieter noch nicht geprüft','Bêta privée déverrouillée · configuration prête ; fournisseur non vérifié','Beta privata sbloccata · configurazione pronta; provider non verificato'],
+ 'OpenAI API key is missing or incomplete in the Worker configuration. Add OPENAI_API_KEY as a Cloudflare Worker secret, then refresh beta status.':['OpenAI-API-Schlüssel fehlt oder ist unvollständig. OPENAI_API_KEY als Cloudflare Worker Secret hinzufügen und Beta-Status aktualisieren.','Clé API OpenAI absente ou incomplète. Ajoutez OPENAI_API_KEY comme secret du Worker Cloudflare, puis actualisez le statut.','Chiave API OpenAI mancante o incompleta. Aggiungi OPENAI_API_KEY come segreto del Worker Cloudflare, poi aggiorna lo stato.'],
+ 'Beta database is unavailable. No provider call was made.':['Beta-Datenbank nicht verfügbar. Kein Anbieteraufruf.','Base bêta indisponible. Aucun appel au fournisseur.','Database beta non disponibile. Nessuna chiamata al provider.'],
+ 'Beta budget has not been initialized.':['Beta-Budget nicht initialisiert.','Budget bêta non initialisé.','Budget beta non inizializzato.'],
+ 'The private beta is paused.':['Die private Beta ist pausiert.','La bêta privée est suspendue.','La beta privata è in pausa.'],
+ 'Estimated usage':['Geschätzte Kosten','Coût estimé','Costo stimato'],
+ 'Estimated spending limit reached. Cached results only.':['Geschätztes Kostenlimit erreicht. Nur Cache-Ergebnisse.','Limite estimée atteinte. Résultats en cache uniquement.','Limite di spesa stimato raggiunto. Solo risultati in cache.'],
+ 'Search limit reached. Cached results only.':['Suchlimit erreicht. Nur Cache-Ergebnisse.','Limite de recherche atteinte. Résultats en cache uniquement.','Limite ricerche raggiunto. Solo risultati in cache.'],
  'Private beta access code':['Privater Beta-Zugangscode','Code d’accès bêta privée','Codice di accesso beta privata'],
  'Enter your beta code':['Beta-Code eingeben','Saisissez votre code bêta','Inserisci il codice beta'],
  'Unlock live search':['Live-Suche freischalten','Débloquer la recherche en direct','Sblocca la ricerca in tempo reale'],

@@ -5,7 +5,7 @@ import {getCatalogue,getProduct,catalogueStatus} from './catalogue-api.mjs';
 import {calculateLandedCost} from './landed-cost.mjs';
 import {betaCapabilities,betaAccess,betaSearch} from './beta-search.mjs';
 
-export const API_VERSION='0.7.0';
+export const API_VERSION='0.7.1';
 const siteOrigin='https://james4480.github.io';
 const allowedOrigins=new Set([siteOrigin]);
 const maximumBody=32768;

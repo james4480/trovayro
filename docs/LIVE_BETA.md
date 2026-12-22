@@ -72,3 +72,20 @@ SQLite lease concurrency, authentication, cache, hard count caps, failure
 accounting, payload limits and UI request headers with synthetic data.
 The Worker is deployed with no provider key or beta token by default.
 No genuine provider call is made until owner adds both and submits a search.
+
+## v0.7.1 — private activation and usage status
+If the private access token is provisioned but the OpenAI key is not,
+the homepage still shows the beta unlock form. An authenticated user can
+inspect readiness, remaining trial/day quota and estimated usage without
+sending a shopping query or consuming a search unit. The status refresh
+button rechecks configuration without requiring reload or revealing keys.
+The access endpoint returns `ok:true` for an authenticated operator and
+`ready:true` only when local bindings and pilot controls are present.
+This is **not** verification of provider billing or API credentials; an
+actual bounded search is the next validation step. Missing key, unavailable
+database, missing migration and paused pilot are distinct authenticated
+statuses. Public capability checks remain generic.
+The quota display is refreshed after each attempted search. Cached results
+remain available within their existing TTL when fresh search quotas are
+exhausted. No new subscription, provider request, budget reset, or schema
+migration is required to publish this release.
